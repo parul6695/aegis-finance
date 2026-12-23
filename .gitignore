@@ -1,0 +1,30 @@
+artifacts/
+.env
+__pycache__/
+*.pyc
+
+# Real financial statements live here and must never be committed.
+private/*
+!private/README.md
+
+# Gradio --share tunnel cert (generated locally)
+.gradio/
+# Exported statements (local-first ingestion) must never be committed.
+statements/
+*.ofx
+*.qfx
+
+# Demo video build output (rebuild with marketing/video/pipeline)
+marketing/video/out/
+
+# Build output, environments and local files
+build/
+dist/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+*.db
+*.db-shm
+*.db-wal

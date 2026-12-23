@@ -1,0 +1,113 @@
+# Getting started with Aegis
+
+Pick the setup that matches what you want. You can start with A and add the rest later.
+
+| Setup | You get | You need |
+|---|---|---|
+| **A. Ask Claude** | Answers about your spending inside Claude Desktop | Claude Desktop. No coding |
+| **B. Daily alerts** | A message for each new duplicate charge or price increase | A Mac, and comfort with Terminal |
+| **C. Linked cards** | B without downloading statements | Your own Sophtron developer account |
+
+## A. Ask Claude
+
+1. Download `aegis-finance-0.3.0.mcpb` from the project's GitHub Releases and double-click it.
+2. In the settings screen, keep the statements folder on **Downloads**. The OpenAI key is optional.
+3. On your bank's website, download a statement as **CSV** (best) or PDF.
+4. Ask Claude: *"Where does my money go, and is anything costing me more than it should?"*
+
+Before you add a statement, answers use made-up sample data and say so. Without an OpenAI key, PDFs
+are read with simpler rules and may miss rows, so prefer CSV.
+
+**Claude Code, Cursor or another assistant:** install [uv](https://docs.astral.sh/uv/), then add this
+to your MCP settings:
+
+```json
+{ "mcpServers": { "aegis": { "command": "uvx", "args": ["aegis-finance-mcp"],
+  "env": { "AEGIS_IMPORT_DIRS": "~/Downloads" } } } }
+```
+
+## B. Daily alerts (Mac)
+
+1. Install [uv](https://docs.astral.sh/uv/), then get the code:
+
+   ```bash
+   git clone https://github.com/parul6695/aegis-finance.git
+   cd aegis-finance
+   uv sync
+   cp .env.example .env
+   ```
+
+2. See it work on sample data. The first run shows an alert; the second says nothing is new:
+
+   ```bash
+   AEGIS_DEMO_SAMPLE=1 uv run aegis-alerts
+   AEGIS_DEMO_SAMPLE=1 uv run aegis-alerts
+   ```
+
+3. In `.env`, set `AEGIS_IMPORT_DIRS=~/Downloads`. Download a statement, then check it:
+
+   ```bash
+   uv run aegis-alerts
+   ```
+
+4. **Alerts on your phone (optional).** Install [Pushover](https://pushover.net), create an
+   application there, and put your user key and the application's token in `.env` as `PUSHOVER_USER`
+   and `PUSHOVER_TOKEN`. The merchant and amounts in each alert pass through Pushover.
+
+5. Turn on the daily check:
+
+   ```bash
+   uv run python scripts/sophtron_daily_refresh.py --install --at 08:00
+   ```
+
+   It runs while you are logged in, or on wake if the Mac was asleep. macOS may ask you to allow
+   access to Downloads. Stop it with `--uninstall`. Keep the folder where it is: the job runs from it.
+
+With statement files, Aegis knows only what is in the files you save. Add a new one each month, or
+link your cards.
+
+## C. Linked cards (optional)
+
+1. Do steps 1–2 of B. Create a developer account at [Sophtron](https://sophtron.com), and put its keys
+   in `.env` as `SOPHTRON_USER_ID` and `SOPHTRON_ACCESS_KEY`.
+2. Link your bank. This opens a page on your computer; you sign in inside Sophtron's own window, so
+   Aegis never sees your bank password:
+
+   ```bash
+   uv run python scripts/sophtron_connect.py
+   ```
+
+3. Check that it worked, then turn on the daily check (B, step 5):
+
+   ```bash
+   uv run python scripts/run_sophtron.py --connections
+   ```
+
+Your bank may ask you to verify again from time to time. Aegis alerts you, and
+`uv run python scripts/run_sophtron.py --refresh` walks you through it. Linked cards take priority over
+statement files.
+
+## What happens each day
+
+```
+refresh linked cards → look for duplicates and price increases → alert once per new finding
+```
+
+## What to expect
+
+- **How fast is an alert?** Days, not minutes. The bank posts the charge, the feed picks it up, then the
+  next daily check sees it.
+- **What does it catch?** The same charge twice on one day, and a subscription costing more than before.
+- **What doesn't it catch?** Fraud, unknown merchants, unusual amounts, or bank account (non-card) activity.
+  Keep your bank's own fraud alerts on.
+- **What leaves my computer?** Your assistant sees the results it asks for. OpenAI, Sophtron and Pushover
+  receive data only if you set them up. See the [privacy policy](../site/privacy.html).
+
+## If something looks wrong
+
+| Problem | Try |
+|---|---|
+| Answers say "sample data" | No statement was found. Run `uv run aegis-import ~/Downloads` to see what is recognized |
+| "Data may be out of date" | Download a newer statement, or run `run_sophtron.py --refresh` |
+| No phone alert | Run `uv run aegis-alerts --all` to send current findings again, and look for "Pushover failed" |
+| A category is wrong | Start `uv run python scripts/run_app.py`, open **Review & correct**, fix it and retrain. Set `AEGIS_USE_SKLEARN=1` to use the retrained model |

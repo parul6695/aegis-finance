@@ -1,0 +1,37 @@
+analyze_finances:
+  description: >
+    Use your tools to scan the user's transactions for money leaks. For every
+    finding, capture a title, a plain-English detail, the estimated monthly dollar
+    impact, and the specific transactions that serve as evidence. If helpful,
+    query the transaction history to corroborate a finding.
+  expected_output: >
+    A structured list of findings, each with title, detail, monthly_impact, and
+    evidence grounded in real transactions.
+  agent: financial_analyst
+
+review_findings:
+  description: >
+    Critically review the analyst's findings. For each one, confirm the dollar
+    amount and evidence tie back to a real transaction in the history. Remove ONLY
+    claims that are invented, unsupported by evidence, or duplicated. Do NOT drop a
+    finding that has valid supporting evidence, and do NOT change the monthly_impact
+    of a supported finding — those come straight from the deterministic detectors and
+    are the trusted source of truth. Your job is to catch fabrications, not to re-judge
+    real, evidence-backed leaks.
+  expected_output: >
+    A vetted list of findings with only invented/unsupported claims removed. Every
+    evidence-backed detector finding is preserved with its original monthly_impact.
+  agent: risk_critic
+  context:
+    - analyze_finances
+
+notify_user:
+  description: >
+    Compose a concise, friendly summary of the vetted findings (3-5 sentences),
+    ending with the total potential monthly savings, and send it to the user
+    using your notification tool.
+  expected_output: >
+    The final message text that was sent to the user.
+  agent: notifier
+  context:
+    - review_findings

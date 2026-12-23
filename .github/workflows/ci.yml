@@ -1,0 +1,70 @@
+name: Aegis CI
+
+# Tests + quality gate for aegis-finance on every push to main and every PR. Fully offline:
+# no API keys, no aggregator creds — the suite forces AEGIS_OFFLINE=1 itself.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Lockfile only references public PyPI
+        # Guards against a locally re-resolved lock leaking a private/corporate mirror.
+        run: |
+          if grep -o 'registry = "[^"]*"' uv.lock | grep -v 'https://pypi.org/simple'; then
+            echo "::error::uv.lock references a non-PyPI registry. Re-lock with: uv lock --no-config"
+            exit 1
+          fi
+
+      - name: Install (locked)
+        run: uv sync --locked --group dev
+
+      - name: Unit + MCP + safety tests, offline eval gate
+        run: uv run --locked pytest -q
+
+      - name: Wheel ships the bundled sample data, and not CrewAI
+        run: |
+          uv build --wheel --out-dir dist-ci
+          unzip -l dist-ci/*.whl | grep -q 'aegis/sample_data/sample_card_statement.csv'
+          if unzip -l dist-ci/*.whl | grep -q 'aegis/crew/'; then
+            echo "::error::the CrewAI demo (aegis/crew) must not ship in the wheel"; exit 1
+          fi
+          if unzip -p dist-ci/*.whl '*/METADATA' | grep -i '^Requires-Dist: crewai'; then
+            echo "::error::crewai must not be a package dependency (it requires mcp<2)"; exit 1
+          fi
+
+      - name: Claude Desktop bundle (MCPB) builds and validates
+        run: |
+          uv run --locked python scripts/build_mcpb.py
+          unzip -l dist/aegis-finance-*.mcpb | grep -q 'manifest.json'
+
+  crew-demo:
+    # CrewAI requires mcp<2, so the crew demo has its own environment (crew-requirements.txt)
+    # and its own job. Offline: imports, config wiring and telemetry opt-out only.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Crew tests in the crew environment
+        env:
+          PYTHONPATH: .
+        run: >
+          uv run --no-project --with-requirements crew-requirements.txt --with pytest
+          python -m pytest -q tests/test_models_config.py -k crew

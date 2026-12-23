@@ -1,0 +1,74 @@
+# Distribution name (PyPI) is "aegis-finance-mcp" because plain "aegis" is taken.
+# The importable package stays "aegis"; the CLI matches the distribution name
+# ("aegis-finance-mcp") so `uvx aegis-finance-mcp` works in one shot.
+[project]
+name = "aegis-finance-mcp"
+version = "0.3.0"
+description = "Aegis: a private finance guardian for the AI assistant you already use. An MCP server that finds money leaks in your own statements."
+readme = "README_PYPI.md"
+license = { text = "MIT" }
+authors = [{ name = "Parul Gupta", email = "parulmscs@gmail.com" }]
+keywords = ["mcp", "finance", "agents", "llm", "personal-finance", "local-first", "privacy", "agent-skills"]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "openai>=1.68.2",
+    "python-dotenv>=1.0.1",
+    "gradio>=5.22.0",
+    "pandas>=2.2.0",
+    "scikit-learn>=1.5.0",
+    "joblib>=1.4.0",
+    "pdfplumber>=0.11.0",
+    # SDK 2.x speaks the 2026-07-28 protocol (and still serves older handshake clients).
+    "mcp>=2.3.0,<3",
+    "chromadb>=1.0.0",
+    # Imported directly by aegis/observability/otel.py (no-op unless an exporter is configured).
+    "opentelemetry-api>=1.28.0",
+]
+
+# Installable console script so others can run the MCP server via `uvx aegis-finance-mcp`.
+# Command name intentionally matches the distribution name for one-shot `uvx`.
+[project.optional-dependencies]
+# OpenTelemetry export (e.g. to Langfuse). Off unless OTEL_EXPORTER_OTLP_ENDPOINT is set;
+# spans carry metadata only (models, tokens, cost, latency), never prompts or transactions.
+otel = ["opentelemetry-sdk>=1.34", "opentelemetry-exporter-otlp-proto-http>=1.34"]
+
+[project.scripts]
+aegis-finance-mcp = "aegis.mcp.server:main"
+# Import downloaded bank statements (preview by default; --yes to copy).
+aegis-import = "aegis.sources.discovery:main"
+# Alert once about each new duplicate charge or price increase (console, optional Pushover).
+aegis-alerts = "aegis.monitor.alerts:main"
+
+[project.urls]
+Homepage = "https://github.com/parul6695/aegis-finance"
+Repository = "https://github.com/parul6695/aegis-finance"
+
+# CrewAI is NOT a dependency: every CrewAI release requires mcp<2, which conflicts with
+# the MCP 2.x server above. The crew demo runs in its own environment instead; see
+# crew-requirements.txt and scripts/run_crew.py.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Only ship the library package, not scripts/data/artifacts/private.
+[tool.hatch.build.targets.wheel]
+packages = ["aegis"]
+# The CrewAI demo stays in the repo (run it from source with crew-requirements.txt) but is not
+# shipped: CrewAI is not a dependency of the published package, so the code would be dead.
+exclude = ["aegis/crew"]
+
+# Lock the sdist to an explicit allowlist so no data/secrets can ever ship.
+# (README/LICENSE/pyproject are added automatically by the backend.)
+[tool.hatch.build.targets.sdist]
+only-include = ["aegis"]
+
+[tool.uv]
+package = true
+
+[dependency-groups]
+dev = ["pytest>=8.0", "opentelemetry-sdk>=1.34"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

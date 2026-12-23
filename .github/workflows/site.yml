@@ -1,0 +1,40 @@
+# Publishes the Aegis landing page (site) to GitHub Pages.
+# One-time setup: repo Settings → Pages → Source: "GitHub Actions".
+name: Aegis landing page
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: aegis-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # Set the repo variable SITE_LIVE=true once Pages is on; until then pushes skip this job.
+    if: ${{ vars.SITE_LIVE == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the page makes no third-party requests
+        run: |
+          if grep -rEn 'src="https?://|href="https?://[^"]+\.(css|js)"|@import|fonts\.googleapis' site --include='*.html' --include='*.css'; then
+            echo "The landing page must not load third-party scripts, styles or fonts."; exit 1
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

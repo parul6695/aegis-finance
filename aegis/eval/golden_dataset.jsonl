@@ -1,0 +1,14 @@
+{"description": "HULU 12.99", "expected_category": "Subscription"}
+{"description": "WHOLE FOODS MARKET", "expected_category": "Groceries"}
+{"description": "SHELL GAS STATION", "expected_category": "Transport"}
+{"description": "NETFLIX.COM", "expected_category": "Subscription"}
+{"description": "UBER EATS", "expected_category": "Dining"}
+{"description": "SPOTIFY USA", "expected_category": "Subscription"}
+{"description": "TRADER JOES", "expected_category": "Groceries"}
+{"description": "AMC THEATRES", "expected_category": "Entertainment"}
+{"description": "PLANET FITNESS", "expected_category": "Fitness"}
+{"description": "AMAZON PRIME", "expected_category": "Subscription"}
+{"description": "DELTA AIR LINES", "expected_category": "Travel"}
+{"description": "MARRIOTT HOTELS", "expected_category": "Travel"}
+{"description": "AMTRAK TRAVEL", "expected_category": "Travel"}
+{"description": "AIRBNB PAYMENT", "expected_category": "Travel"}

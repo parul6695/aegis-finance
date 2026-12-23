@@ -1,0 +1,71 @@
+{
+  "manifest_version": "0.4",
+  "name": "aegis-finance",
+  "display_name": "Aegis: private finance guardian",
+  "version": "0.3.0",
+  "description": "Ask Claude where your money goes. See spending and catch price increases from your own statements. No bank login needed.",
+  "long_description": "Aegis is a private finance guardian for the AI assistant you already use. Download statements from your bank as usual (CSV or PDF) and Aegis picks them up from the folder you choose. It categorizes spending, finds duplicate charges and subscription price increases, and lists the transactions behind each finding.\n\n**Private by design:** statements are read on your computer and never uploaded by Aegis. Card numbers are masked as they are read. Without an API key, Aegis uses its own rules and your bank's category labels, so Aegis itself sends nothing. Claude sees the results it asks Aegis for, such as totals and transactions.\n\nAegis describes your spending; it does not give financial, tax or investment advice.",
+  "author": {
+    "name": "Aegis"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/parul6695/aegis-finance"
+  },
+  "homepage": "https://github.com/parul6695/aegis-finance",
+  "documentation": "https://github.com/parul6695/aegis-finance/tree/main/docs/understanding-aegis",
+  "support": "https://github.com/parul6695/aegis-finance/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "src/server.py"],
+      "env": {
+        "AEGIS_INSTALLED": "1",
+        "AEGIS_HOME": "${user_config.data_folder}",
+        "AEGIS_IMPORT_DIRS": "${user_config.statements_folder}",
+        "OPENAI_API_KEY": "${user_config.openai_api_key}"
+      }
+    }
+  },
+  "tools": [
+    {"name": "spending_summary", "description": "Total spend and a full by-category breakdown for a period"},
+    {"name": "scan_for_leaks", "description": "Duplicate charges and subscription price increases, with the monthly cost of each"},
+    {"name": "get_transactions", "description": "Categorized transactions, optionally filtered by category"},
+    {"name": "list_accounts", "description": "Balances, amount owed and due dates (when a bank connection is configured)"}
+  ],
+  "user_config": {
+    "statements_folder": {
+      "type": "directory",
+      "title": "Bank statements folder",
+      "description": "Where your browser saves downloaded statements. Aegis picks up new CSV or PDF bank statements from here; other files are ignored and nothing is moved.",
+      "default": "${HOME}/Downloads",
+      "required": false
+    },
+    "openai_api_key": {
+      "type": "string",
+      "title": "OpenAI API key (optional)",
+      "description": "Only used to categorize merchants Aegis doesn't recognize, to read the text of PDF statements, and to work out unfamiliar CSV columns. Card numbers are masked first. Leave empty and Aegis itself sends nothing.",
+      "sensitive": true,
+      "required": false
+    },
+    "data_folder": {
+      "type": "directory",
+      "title": "Aegis data folder",
+      "description": "Where Aegis keeps your imported statements and settings, on this computer.",
+      "default": "${HOME}/.aegis",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": {
+      "python": ">=3.12,<3.14"
+    }
+  },
+  "privacy_policies": ["https://openai.com/policies/privacy-policy/"],
+  "keywords": ["finance", "budget", "subscriptions", "bank statements", "privacy", "local-first"],
+  "license": "MIT"
+}

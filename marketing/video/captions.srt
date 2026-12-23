@@ -1,0 +1,67 @@
+1
+00:00:00,400 --> 00:00:05,094
+Can't I just upload my bank statement to Claude?
+For one question, yes.
+
+2
+00:00:05,444 --> 00:00:07,881
+Aegis is for everything after that.
+
+3
+00:00:08,967 --> 00:00:15,264
+Save your statements once. Aegis finds them,
+and keeps the files on your computer.
+
+4
+00:00:16,767 --> 00:00:20,997
+Ask Claude anything, any time,
+with nothing to upload again.
+
+5
+00:00:23,933 --> 00:00:29,016
+Tested code does the totals. Here, it caught
+Spotify going up two dollars a month.
+
+6
+00:00:30,500 --> 00:00:36,941
+And you don't have to ask. A daily check alerts you
+to each new duplicate charge or price increase.
+
+7
+00:00:37,291 --> 00:00:40,009
+Once each, on your screen or your phone.
+
+8
+00:00:41,500 --> 00:00:46,005
+It masks card numbers, and flags hidden
+instructions meant to trick the AI.
+
+9
+00:00:47,500 --> 00:00:51,494
+You can check its accuracy yourself,
+and see what every AI call costs.
+
+10
+00:00:52,500 --> 00:00:54,243
+These scores are on sample data.
+
+11
+00:00:56,600 --> 00:01:01,149
+Got a category wrong? Fix it, retrain,
+and it learns from you.
+
+12
+00:01:05,533 --> 00:01:09,663
+Other tools do some of this.
+It's rare to find it all in one place.
+
+13
+00:01:12,533 --> 00:01:18,687
+Under the hood: an MCP server, semantic search,
+a three-agent crew, and full tracing.
+
+14
+00:01:19,800 --> 00:01:25,430
+That's Aegis: the money assistant that shows its work.
+Message me to try it, or to collaborate.
+

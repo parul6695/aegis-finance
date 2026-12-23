@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aegis: ask Claude where your money goes</title>
+  <meta name="description" content="The money assistant that shows its work. Aegis reads the statements you download, so Claude can answer from your transactions. No bank login needed.">
+  <meta property="og:title" content="Aegis: ask Claude where your money goes">
+  <meta property="og:description" content="See spending, catch price increases, and check the accuracy yourself. No bank login needed. Your statement files stay on your computer.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://parul6695.github.io/aegis-finance/">
+  <meta property="og:image" content="https://parul6695.github.io/aegis-finance/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="preload" href="assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Aegis home">
+      <img src="assets/icon.png" alt="" width="32" height="32">
+      <span>Aegis</span>
+    </a>
+    <nav aria-label="Page">
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#features">Features</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Ask Claude where your money goes.</h1>
+        <p class="lede">See your spending, catch duplicate charges and price increases, and check the accuracy yourself. Aegis reads the statements you download, so there is no bank login.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/parul6695/aegis-finance/releases/latest">Install for Claude Desktop</a>
+          <a class="button" href="#demo">Watch the demo</a>
+        </div>
+        <p class="fine">Free and open source. Tested on Mac.</p>
+      </div>
+
+      <figure class="statement" aria-labelledby="statement-caption">
+        <div class="sheet">
+          <div class="sheet-head">
+            <span>Card statement</span>
+            <span>Jul 1 – Aug 3, 2026</span>
+          </div>
+          <table>
+            <caption class="visually-hidden">Sample card statement with one flagged price increase</caption>
+            <thead>
+              <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col" class="num">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>07/01</td><td>WHOLE FOODS MKT #10234</td><td class="num">54.20</td></tr>
+              <tr><td>07/03</td><td>NETFLIX.COM</td><td class="num">15.49</td></tr>
+              <tr><td>07/07</td><td>UBER EATS</td><td class="num">27.63</td></tr>
+              <tr class="was"><td>07/10</td><td>SPOTIFY USA</td><td class="num">10.99</td></tr>
+              <tr><td>07/12</td><td>AMC ONLINE</td><td class="num">31.00</td></tr>
+              <tr><td>07/25</td><td>HULU</td><td class="num">17.99</td></tr>
+              <tr class="caught"><td>08/03</td><td>SPOTIFY USA</td><td class="num">12.99</td></tr>
+            </tbody>
+          </table>
+          <svg class="mark" aria-hidden="true"><rect pathLength="100"></rect></svg>
+          <p class="note"><strong>Price increase: Spotify</strong> went from $10.99 to $12.99, so you pay $2.00 more a month.</p>
+        </div>
+        <figcaption id="statement-caption">A sample statement, as Aegis reads it. Your own statement files stay on your computer.</figcaption>
+      </figure>
+    </section>
+
+    <section id="demo" class="band demo" aria-labelledby="demo-title">
+      <h2 id="demo-title">See it in 86 seconds</h2>
+      <!-- Two cuts of one video: the 4:5 cut keeps captions readable on phones. -->
+      <video class="wide" controls playsinline preload="none" width="1920" height="1080" poster="assets/demo-poster.jpg" aria-label="Aegis demo: asking Claude where the money goes">
+        <source src="assets/demo.mp4" type="video/mp4">
+      </video>
+      <video class="tall" controls playsinline preload="none" width="1080" height="1350" poster="assets/demo-phone-poster.jpg" aria-label="Aegis demo: asking Claude where the money goes">
+        <source src="assets/demo-phone.mp4" type="video/mp4">
+      </video>
+      <p class="fine">Recorded in Claude Code with sample data. Captions are on screen; the voice is AI-generated.</p>
+    </section>
+
+    <section id="how" class="band" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Install the extension</h3>
+          <p>Double-click the Aegis file. Claude Desktop sets it up, with no coding and nothing else to install.</p>
+        </li>
+        <li>
+          <h3>Download statements as usual</h3>
+          <p>Save CSV or PDF statements from your bank's website. Aegis picks them up from your Downloads folder and leaves everything else alone.</p>
+        </li>
+        <li>
+          <h3>Ask Claude</h3>
+          <p>"Where does my money go?" "Did any subscription get more expensive?" Claude answers using your transactions.</p>
+        </li>
+      </ol>
+      <p class="contact">Want daily alerts or linked cards? See the <a href="https://github.com/parul6695/aegis-finance/blob/main/docs/GETTING_STARTED.md">setup guide</a>.</p>
+    </section>
+
+    <section id="privacy" class="band" aria-labelledby="privacy-title">
+      <div class="split">
+        <div>
+          <h2 id="privacy-title">What leaves your computer</h2>
+          <p>Aegis runs on your Mac, not on a server. There is no Aegis account and no Aegis cloud.</p>
+        </div>
+        <table class="ledger">
+          <caption class="visually-hidden">What Aegis sends, and where</caption>
+          <tbody>
+            <tr><th scope="row">Your statements</th><td>Aegis never uploads the files. They are read on your computer.</td></tr>
+            <tr><th scope="row">Card numbers</th><td>Masked as they are read, before anything else sees them.</td></tr>
+            <tr><th scope="row">With no API key</th><td>Aegis itself sends nothing. It uses its own rules and your bank's categories.</td></tr>
+            <tr><th scope="row">With your OpenAI key</th><td>Aegis sends OpenAI the text of PDF statements, merchant names it doesn't recognize, and a few sample rows from unfamiliar CSVs. Card numbers are masked first.</td></tr>
+            <tr><th scope="row">Claude</th><td>Sees the results it asks Aegis for, such as totals and transactions. They go to Anthropic, like anything else in your chat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="proof-title">
+      <h2 id="proof-title">It shows its work</h2>
+      <dl class="proof">
+        <div>
+          <dt>Findings come with evidence</dt>
+          <dd>Plain code, not AI, finds the duplicate charges and price increases, and lists the transactions behind each one.</dd>
+        </div>
+        <div>
+          <dt>You can measure it, and correct it</dt>
+          <dd>The companion app, included in the source code, tests categories against labelled examples and tracks cost. Fix a wrong category and you can retrain on your corrections.</dd>
+        </div>
+        <div>
+          <dt>Read-only by design</dt>
+          <dd>Aegis can't move money, pay bills or send messages. It only reads and reports.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="features" class="band" aria-labelledby="features-title">
+      <h2 id="features-title">Everything it does</h2>
+      <dl class="proof">
+        <div><dt>Reads your statements</dt><dd>CSV or PDF, picked up from your Downloads folder. Automatic bank sync is optional, with your own Sophtron account.</dd></div>
+        <div><dt>Alerts you</dt><dd>A daily check flags each new duplicate charge or subscription price increase, once. Mac only for now, with a short setup.</dd></div>
+        <div><dt>Works where you do</dt><dd>Inside Claude, Cursor and other assistants, or in its own chat app.</dd></div>
+        <div><dt>Guards your data</dt><dd>Card numbers are masked, and text that looks like instructions to the AI is flagged.</dd></div>
+        <div><dt>Checks itself</dt><dd>Accuracy, a second-model review, drift and the cost of every AI call, on one dashboard.</dd></div>
+        <div><dt>Learns from you</dt><dd>Correct a category, retrain, and see the accuracy before and after.</dd></div>
+      </dl>
+      <p class="contact">Want to try it, or build on it together? <a href="https://github.com/parul6695/aegis-finance/issues">Open an issue on GitHub</a>.</p>
+    </section>
+
+    <section class="band faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details>
+        <summary>Which banks work?</summary>
+        <p>Any bank or card that lets you download statements as CSV or PDF, which is nearly all of them.</p>
+      </details>
+      <details>
+        <summary>Does Aegis see my bank password?</summary>
+        <p>No. You download statements yourself, so Aegis doesn't connect to your bank unless you choose to set up bank sync. Even then, you sign in through the sync provider, and Aegis never sees your password.</p>
+      </details>
+      <details>
+        <summary>Is this financial advice?</summary>
+        <p>No. Aegis describes your spending and flags charges worth a look. It doesn't recommend investments, loans or taxes.</p>
+      </details>
+      <details>
+        <summary>Which assistants does it work with?</summary>
+        <p>Claude Desktop with one click. Claude Code, Cursor and other assistants that support MCP can add it with a short setup.</p>
+      </details>
+      <details>
+        <summary>Windows?</summary>
+        <p>The extension is built for Windows too, but so far it has only been tested on Mac.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Aegis is open source under the MIT licence.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/parul6695/aegis-finance">Source code</a>
+      <a href="privacy.html">Privacy policy</a>
+    </nav>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

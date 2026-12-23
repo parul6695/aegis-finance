@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aegis privacy policy</title>
+  <meta name="description" content="What Aegis and this website collect, and what they don't.">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- DRAFT for the owner's review before launch. Two things to fill in:
+       1. The "Last updated" date on the day this goes live.
+       This is plain-language guidance, not legal advice. -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Aegis home">
+      <img src="assets/icon.png" alt="" width="32" height="32">
+      <span>Aegis</span>
+    </a>
+  </header>
+
+  <main id="main" class="doc">
+    <h1>Privacy policy</h1>
+    <p class="fine">Last updated December 2026</p>
+
+    <h2>The Aegis app</h2>
+    <p>Aegis runs on your computer. It has no server, no account and no analytics, so we never receive your statements, transactions or card numbers.</p>
+    <ul>
+      <li>Your statements are read and stored only in the folders you choose on your computer.</li>
+      <li>Card numbers are masked as statements are read.</li>
+      <li>If you add your own OpenAI API key, Aegis sends OpenAI the text of PDF statements (to read the transactions), merchant names it can't categorize on its own, and up to three sample rows from CSV files whose columns it doesn't recognize. Card numbers are masked first. That traffic goes from your computer to OpenAI under your account and <a href="https://openai.com/policies/privacy-policy">OpenAI's privacy policy</a>. Without a key, bank sync or phone alerts, Aegis itself sends nothing.</li>
+      <li>If you choose to set up bank sync with your own <a href="https://sophtron.com">Sophtron</a> account, you sign in to your bank through Sophtron, and your account data passes through Sophtron under its own privacy policy. Aegis never sees your bank password. This is off unless you set it up.</li>
+      <li>If you turn on phone alerts, the alert text (merchant and amounts) is sent through <a href="https://pushover.net/privacy">Pushover</a>. This is off unless you set it up.</li>
+      <li>Your AI assistant (for example Claude) sees the results it asks Aegis for, under that assistant's own privacy policy.</li>
+    </ul>
+
+    <h2>This website</h2>
+    <p>This site uses no cookies, no analytics and no third-party scripts or fonts. The host that serves the pages may keep standard server logs, such as IP addresses, for security.</p>
+
+    <h2>Questions</h2>
+    <p>This site has no forms and collects no email addresses. To ask a privacy question, open an issue on the <a href="https://github.com/parul6695/aegis-finance/issues">project's GitHub page</a>. Issues are public, so please don't include personal details.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, we'll update the date at the top of this page.</p>
+  </main>
+
+  <footer class="foot">
+    <p>Aegis is open source under the MIT licence.</p>
+    <nav aria-label="Footer">
+      <a href="./">Home</a>
+      <a href="https://github.com/parul6695/aegis-finance">Source code</a>
+    </nav>
+  </footer>
+</body>
+</html>

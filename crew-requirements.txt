@@ -1,0 +1,16 @@
+# Separate environment for the CrewAI demo (aegis/crew/, scripts/run_crew.py).
+#
+# Why separate: every CrewAI release requires mcp<2, while the published Aegis package
+# (the MCP server) needs mcp>=2.3 for the 2026-07-28 protocol. The crew never imports the
+# MCP server, so it runs from the Aegis source tree with these packages instead:
+#
+#   uv run --no-config --no-project --with-requirements crew-requirements.txt \
+#       python scripts/run_crew.py
+crewai[tools]==1.14.4
+openai>=1.68.2
+python-dotenv>=1.0.1
+pandas>=2.2.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+pdfplumber>=0.11.0
+chromadb>=1.0.0
