@@ -1,13 +1,12 @@
-# Aegis — A private finance guardian for the AI assistant you already use
+# Aegis: a private money assistant for Claude
 
-A local-first agentic system that turns your own bank and card statements into a financial
-guardian, usable from Claude, Cursor or any MCP host: it ingests transactions, grounds answers in your own data (RAG), monitors
-for money leaks, and — critically — ships with **evaluation, observability, and a
-feedback loop** from day one.
+**Ask Claude where your money goes. Aegis reads the bank statements saved on your computer, answers
+your questions, and alerts you to new duplicate charges and subscription price increases.** No bank
+login needed, and you can check its accuracy yourself.
 
-This project is demonstrating the skills 
-*LLM Engineering* and *AI Agents* : RAG, multi-agent orchestration, tool use
-(MCP), fine-tuning, cost-aware model routing, and production-style eval/observability.
+It works in Claude, Cursor and any MCP host, or in its own chat app. Your statement files stay on your
+computer; your assistant sees only the results it asks for. It checks once a day, not in real time, and
+it is not fraud detection.
 
 **[Watch the 86-second tour](site/assets/demo.mp4)** (sample data, AI-generated voice). New here? Follow **[Getting started](docs/GETTING_STARTED.md)**.
 
