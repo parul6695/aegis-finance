@@ -142,4 +142,5 @@ landing page uses (`site/assets/demo*.mp4`). Sample data only.
 1. Merge to `main` (CI must be green).
 2. GitHub Actions → "Publish aegis-finance-mcp" → `testpypi`; install it in a clean environment
    and smoke-test over MCP.
-3. Run the same workflow with `pypi`. A version number can never be reused on PyPI.
+3. Create the GitHub Release, attaching the `.mcpb` twice: with its version, and as `aegis-finance.mcpb`, which
+   every download link uses. Publishing the release also publishes to PyPI. A version number can never be reused on PyPI.

@@ -12,11 +12,9 @@ it is not fraud detection.
 
 ## Use it with your own assistant (local-first)
 
-**No coding: Claude Desktop, one click.** Download `aegis-finance-<version>.mcpb` and double-click
-it. Claude Desktop installs Aegis (it fetches the few dependencies itself; no Python needed) and
-shows a settings screen: pick your bank statements folder (Downloads by default) and, optionally,
-add an OpenAI API key. Then download statements from your bank as usual and ask Claude.
-Build the file with `uv run --no-config python scripts/build_mcpb.py` → `dist/`.
+**No coding: Claude Desktop.** Install the [Claude Desktop app](https://claude.ai/download), then
+**[download the Aegis extension](https://github.com/parul6695/aegis-finance/releases/latest/download/aegis-finance.mcpb)** and double-click it. Ask *"Use Aegis: where does my money go?"* to see
+a sample answer. For your own numbers, save a bank statement in Downloads and ask again.
 
 **Developers:**
 
@@ -41,7 +39,7 @@ uvx aegis-finance-mcp                 # or add {"command":"uvx","args":["aegis-f
 - Works with zero config on a bundled sample. Every result is labeled `data_source`.
 - `AEGIS_OFFLINE=1` never calls an LLM. `AEGIS_LLM_BASE_URL` points the optional fallback at a local model.
 - Tool output is sanitized against prompt injection from merchant text (`aegis/safety.py`).
-- Tests: `uv run --no-config pytest` (143 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
+- Tests: `uv run --no-config pytest` (153 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
 
 See `CHANGELOG.md` for what changed in each release.
 

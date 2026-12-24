@@ -54,7 +54,10 @@ def map_columns(headers: list[str], sample_rows: list[dict] | None = None) -> di
     if client is None:
         return mapping  # best-effort; caller validates required fields
 
-    llm = _llm_map(client, headers, sample_rows or [])
+    try:
+        llm = _llm_map(client, headers, sample_rows or [])
+    except Exception:  # noqa: BLE001 - bad key or offline: keep what the alias table found
+        return mapping
     # LLM only fills the gaps the alias table missed.
     for field in _ALIASES:
         if not mapping.get(field) and llm.get(field) in headers:

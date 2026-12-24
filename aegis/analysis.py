@@ -7,13 +7,20 @@ and the chat agent (`aegis.chat`) call these, so behavior is identical everywher
 """
 from __future__ import annotations
 
+import functools
+import logging
+import threading
 import time
+from contextlib import contextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 
 from aegis.config import DEMO_SAMPLE, IMPORT_DIRS, PUBLIC_DEMO, SAMPLE_STATEMENT, STATEMENTS_DIR, has_sophtron
 from aegis.ingestion.categorizer import categorize
 from aegis.models import Transaction
 from aegis.monitor.leaks import find_leaks
+
+log = logging.getLogger(__name__)
 
 # Single source of truth for the analysis window, so every tool/caller agrees.
 DEFAULT_DAYS = 90
@@ -25,6 +32,46 @@ _ACCT_CACHE: list[dict] | None = None
 _FILES_SEEN: tuple | None = None
 _LAST_IMPORT = 0.0
 IMPORT_EVERY_S = 30.0  # at most one scan of the import folders per 30 s
+# Things the user should know about: a folder that can't be opened, a file that can't be read.
+_IMPORT_PROBLEM: str | None = None
+_FILE_PROBLEMS: list[str] = []
+
+# Assistants call several tools at once. One request at a time reads the data, and it sees one
+# state throughout: otherwise a statement landing mid-request could label sample numbers as real.
+_LOCK = threading.RLock()
+_depth = 0
+
+
+@contextmanager
+def snapshot():
+    """Hold the data still for one request: import new statements first, then don't look again."""
+    global _depth
+    with _LOCK:
+        if _depth == 0:
+            sync_imports()
+        _depth += 1
+        try:
+            yield
+        finally:
+            _depth -= 1
+
+
+def _in_snapshot(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with snapshot():
+            return fn(*args, **kwargs)
+    return wrapper
+
+
+def short_path(p) -> str:
+    """~/Downloads rather than /Users/<name>/Downloads: tool results go to the assistant."""
+    return str(p).replace(str(Path.home()), "~")
+
+
+def statements_folder() -> str:
+    """The folder a user should save statements in."""
+    return short_path((IMPORT_DIRS or [STATEMENTS_DIR])[0])
 
 
 def get_accounts() -> list[dict]:
@@ -54,7 +101,9 @@ def get_accounts() -> list[dict]:
 
 def sync_imports(force: bool = False) -> list[dict]:
     """Copy newly downloaded statements from AEGIS_IMPORT_DIRS (opt-in), throttled."""
-    global _LAST_IMPORT
+    global _LAST_IMPORT, _IMPORT_PROBLEM
+    if _depth:
+        return []
     if not IMPORT_DIRS or PUBLIC_DEMO or DEMO_SAMPLE:
         return []
     now = time.monotonic()
@@ -63,7 +112,17 @@ def sync_imports(force: bool = False) -> list[dict]:
     _LAST_IMPORT = now
     from aegis.sources.discovery import import_statements
 
-    return [r for r in import_statements(IMPORT_DIRS, STATEMENTS_DIR) if r["status"] == "imported"]
+    _IMPORT_PROBLEM = None
+    try:
+        for d in IMPORT_DIRS:
+            if d.is_dir():
+                next(d.iterdir(), None)  # raises when macOS privacy settings block the folder
+        return [r for r in import_statements(IMPORT_DIRS, STATEMENTS_DIR) if r["status"] == "imported"]
+    except OSError as exc:
+        where = short_path(getattr(exc, "filename", None) or IMPORT_DIRS[0])
+        _IMPORT_PROBLEM = (f"Aegis can't open {where}. On a Mac, allow it in System Settings, Privacy & Security, "
+                           "Files and Folders, then restart the assistant app.")
+        return []
 
 
 def statement_files() -> list:
@@ -87,6 +146,7 @@ def _fingerprint(files: list) -> tuple:
     return tuple(out)
 
 
+@_in_snapshot
 def data_source() -> str:
     """Where transactions come from: 'aggregator' > 'statements' > 'sample'.
 
@@ -115,6 +175,7 @@ def _dedupe(txns: list[tuple[int, Transaction]]) -> list[Transaction]:
     return out
 
 
+@_in_snapshot
 def get_transactions(days: int = DEFAULT_DAYS) -> list[Transaction]:
     """Categorized transactions for the window (aggregator > your statements > sample). Cached.
 
@@ -138,7 +199,14 @@ def get_transactions(days: int = DEFAULT_DAYS) -> list[Transaction]:
         from aegis.sources import load_source
 
         if src == "statements":
-            tagged = [(i, t) for i, f in enumerate(statement_files()) for t in load_source(f).load()]
+            tagged = []
+            _FILE_PROBLEMS.clear()
+            for i, f in enumerate(statement_files()):
+                try:
+                    tagged += [(i, t) for t in load_source(f).load()]
+                except Exception as exc:  # noqa: BLE001 - one bad file must not hide the others
+                    log.warning("could not read %s: %r", f.name, exc)
+                    _FILE_PROBLEMS.append(f"Could not read the statement {f.name}; its charges are missing.")
             txns = _dedupe(tagged)
         else:
             txns = load_source(SAMPLE_STATEMENT).load()
@@ -171,16 +239,20 @@ def freshness(txns: list[Transaction], days: int) -> dict:
     latest = max(dates) if dates else None
     out: dict = {"latest_transaction_date": latest.isoformat() if latest else None, "data_warning": None}
     src = data_source()
+    problems = [p for p in (_IMPORT_PROBLEM, *(_FILE_PROBLEMS if src == "statements" else [])) if p]
+    out["data_warning"] = " ".join(problems) or None
     if src == "sample":
         return out
     age = (datetime.now(UTC).date() - latest).days if latest else None
+    if latest is None and txns:
+        return out  # PDF statements often print dates without a year: age unknown, not old
     if latest is None or age > STALE_AFTER_DAYS:
         where = ("the bank feed (aggregator) may have stopped syncing; refresh or re-link the "
                  "account" if src == "aggregator" else
                  "download a newer statement from your bank")
         when = f"the newest transaction is from {latest.isoformat()} ({age} days ago)" if latest \
             else f"there are no transactions in the last {days} days"
-        out["data_warning"] = f"Data may be out of date: {when}; {where}."
+        out["data_warning"] = " ".join([*problems, f"Data may be out of date: {when}; {where}."])
     return out
 
 
@@ -248,6 +320,7 @@ def accounts_view() -> list[dict]:
     return out
 
 
+@_in_snapshot
 def spending_summary(days: int = DEFAULT_DAYS) -> dict:
     txns = get_transactions(days)
     by_cat: dict[str, float] = {}
@@ -267,6 +340,7 @@ def spending_summary(days: int = DEFAULT_DAYS) -> dict:
     }
 
 
+@_in_snapshot
 def scan_leaks(days: int = DEFAULT_DAYS) -> dict:
     txns = get_transactions(days)
     findings = find_leaks(txns)

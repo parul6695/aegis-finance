@@ -8,6 +8,12 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+# A host can pass a setting the user left empty as its literal placeholder
+# ("${user_config.openai_api_key}"). Treat that as unset, or it looks like a real API key.
+for _k, _v in list(os.environ.items()):
+    if _v.strip().startswith("${user_config."):
+        del os.environ[_k]
+
 _HERE = Path(__file__).resolve()
 _PROJECT_DIR = _HERE.parents[1]
 # A source checkout has pyproject.toml next to the package; an installed wheel does not
@@ -57,7 +63,7 @@ STATEMENTS_DIR = Path(os.getenv("AEGIS_STATEMENTS_DIR") or _DEFAULT_STATEMENTS).
 # bank statements, e.g. AEGIS_IMPORT_DIRS=~/Downloads. Separate several with the OS path
 # separator (":" on macOS/Linux) or commas. Unset = never scan anything outside Aegis's folders.
 IMPORT_DIRS = [
-    Path(p.strip()).expanduser()
+    Path(os.path.expandvars(p.strip())).expanduser()
     for p in re.split(r"[,%s]" % re.escape(os.pathsep), os.getenv("AEGIS_IMPORT_DIRS") or "")
     if p.strip()
 ]

@@ -62,6 +62,10 @@ def sanitize_text(text: str, max_len: int = MAX_TEXT_LEN) -> str:
     return t
 
 
+# Text Aegis writes itself, so it may be longer than a merchant name.
+_LONG_FIELDS = {"detail": 300, "status": 300, "note": 300, "data_warning": 600}
+
+
 def sanitize(obj, max_len: int = MAX_TEXT_LEN):
     """Recursively sanitize every string value in a JSON-like structure.
 
@@ -73,5 +77,5 @@ def sanitize(obj, max_len: int = MAX_TEXT_LEN):
     if isinstance(obj, list):
         return [sanitize(v, max_len) for v in obj]
     if isinstance(obj, dict):
-        return {k: sanitize(v, max_len if k not in ("detail", "status", "note") else 300) for k, v in obj.items()}
+        return {k: sanitize(v, _LONG_FIELDS.get(k, max_len)) for k, v in obj.items()}
     return obj

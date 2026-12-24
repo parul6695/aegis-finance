@@ -6,7 +6,7 @@
 # Keep in sync with what aegis/mcp/server.py actually needs (tests/test_mcpb.py checks).
 [project]
 name = "aegis-finance-mcpb"
-version = "0.3.0"
+version = "0.3.1"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "mcp>=2.3.0,<3",

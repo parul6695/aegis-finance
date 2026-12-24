@@ -10,6 +10,7 @@ Then a second pass orients signs so that *spending is positive*.
 from __future__ import annotations
 
 import csv
+import io
 import re
 from pathlib import Path
 
@@ -63,10 +64,14 @@ class CsvStatementSource:
 
     @trace("sources.csv.load")
     def load(self) -> list[Transaction]:
-        with self.path.open(newline="") as f:
-            reader = csv.DictReader(f)
-            rows = list(reader)
-            headers = reader.fieldnames or []
+        raw = self.path.read_bytes()
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:  # many banks still export Windows-encoded files
+            text = raw.decode("cp1252", errors="replace")
+        reader = csv.DictReader(io.StringIO(text, newline=""))
+        rows = list(reader)
+        headers = reader.fieldnames or []
 
         mapping = map_columns(headers, rows)
         missing = [f for f in ("date", "description", "amount") if not mapping.get(f)]

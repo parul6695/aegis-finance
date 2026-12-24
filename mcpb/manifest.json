@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "aegis-finance",
   "display_name": "Aegis: private finance guardian",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Ask Claude where your money goes. See spending and catch price increases from your own statements. No bank login needed.",
   "long_description": "Aegis is a private finance guardian for the AI assistant you already use. Download statements from your bank as usual (CSV or PDF) and Aegis picks them up from the folder you choose. It categorizes spending, finds duplicate charges and subscription price increases, and lists the transactions behind each finding.\n\n**Private by design:** statements are read on your computer and never uploaded by Aegis. Card numbers are masked as they are read. Without an API key, Aegis uses its own rules and your bank's category labels, so Aegis itself sends nothing. Claude sees the results it asks Aegis for, such as totals and transactions.\n\nAegis describes your spending; it does not give financial, tax or investment advice.",
   "author": {

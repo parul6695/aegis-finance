@@ -10,13 +10,15 @@ Pick the setup that matches what you want. You can start with A and add the rest
 
 ## A. Ask Claude
 
-1. Download `aegis-finance-0.3.0.mcpb` from the project's GitHub Releases and double-click it.
-2. In the settings screen, keep the statements folder on **Downloads**. The OpenAI key is optional.
-3. On your bank's website, download a statement as **CSV** (best) or PDF.
-4. Ask Claude: *"Where does my money go, and is anything costing me more than it should?"*
+1. Install the [Claude Desktop app](https://claude.ai/download) and sign in. Claude in a browser is not enough.
+2. [Download the Aegis extension](https://github.com/parul6695/aegis-finance/releases/latest/download/aegis-finance.mcpb) and double-click it.
+3. In the settings screen, keep the statements folder on **Downloads**. The OpenAI key is optional.
+4. Start a new chat and ask: *"Use Aegis: where does my money go?"* Allow Aegis if Claude asks. You'll see
+   an answer from made-up sample data.
+5. On your bank's website, download a statement as **CSV** (best) or PDF. Leave it in Downloads and ask
+   again. There is nothing to upload to Claude.
 
-Before you add a statement, answers use made-up sample data and say so. Without an OpenAI key, PDFs
-are read with simpler rules and may miss rows, so prefer CSV.
+Without an OpenAI key, PDFs are read with simpler rules and may miss rows, so prefer CSV.
 
 **Claude Code, Cursor or another assistant:** install [uv](https://docs.astral.sh/uv/), then add this
 to your MCP settings:
@@ -107,6 +109,8 @@ refresh linked cards → look for duplicates and price increases → alert once 
 
 | Problem | Try |
 |---|---|
+| "No application" opens the `.mcpb` file | Install and open the Claude Desktop app first. Then right-click the file → **Open With** → **Claude**, or in Claude go to **Settings → Extensions → Advanced settings → Install Extension** |
+| Claude doesn't use Aegis | Check it is turned on in **Settings → Extensions**, start a new chat, and begin with "Use Aegis:" |
 | Answers say "sample data" | No statement was found. Run `uv run aegis-import ~/Downloads` to see what is recognized |
 | "Data may be out of date" | Download a newer statement, or run `run_sophtron.py --refresh` |
 | No phone alert | Run `uv run aegis-alerts --all` to send current findings again, and look for "Pushover failed" |

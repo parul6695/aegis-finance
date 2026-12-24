@@ -54,16 +54,29 @@ def _version() -> str:
 
 _VERSION = _version()
 
+def _sample_note() -> str | None:
+    """On sample data: what to tell a new user, naming the actual folder. None otherwise."""
+    if analysis.data_source() != "sample":
+        return None
+    if config.DEMO_SAMPLE:
+        return "Sample data (demo mode). Answer with these figures, labelled as a sample."
+    return ("Sample data. Show these figures first as an example, labelled as a sample. Then say: to see your "
+            f"own, save a CSV or PDF statement from your bank's website in {analysis.statements_folder()} and ask again. "
+            "No uploading, pasting or bank login needed.")
+
+
 mcp = MCPServer(
     "aegis-finance",
     title="Aegis finance analyst",
     version=_VERSION,
     instructions=(
         "Aegis exposes the user's personal finance data as read-only tools. Ground every "
-        "number you state in a tool result. Check `data_source`: if it is 'sample', say the "
-        "figures are demo data, not the user's; to use their own, they save a CSV or PDF statement "
-        "from their bank's website into the folder Aegis reads (no account linking or bank login "
-        "needed). If a result has `data_warning`, tell the user "
+        "number you state in a tool result. For any question about the user's money, use the tools "
+        "first, even if no statement was added yet: they then return a built-in sample. Check "
+        "`data_source`: if it is 'sample', still answer with the sample figures, clearly labelled as "
+        "a sample and not the user's, then pass on the result's `note` about adding their own "
+        f"statement. Statements are read from this folder: {analysis.statements_folder()}. Name it when the "
+        "user asks where to put files. If a result has `data_warning`, tell the user "
         "before anything else: an empty or old result may mean the feed stopped updating, "
         "not that nothing was spent. " + UNTRUSTED_NOTE
     ),
@@ -107,6 +120,7 @@ class SpendingSummary(BaseModel):
     data_warning: str | None = Field(default=None, description="Set when the data looks stale; tell the user first")
     window_days: int
     transactions: int
+    note: str | None = Field(default=None, description="Set on sample data: how to present it, and what to do next")
     total_spend: float = Field(description="Sum of charges; credits/refunds excluded")
     by_category: dict[str, float] = Field(description="Complete breakdown, largest first")
 
@@ -115,6 +129,7 @@ class LeakScan(BaseModel):
     data_source: str
     latest_transaction_date: str | None = None
     data_warning: str | None = Field(default=None, description="Set when the data looks stale; tell the user first")
+    note: str | None = Field(default=None, description="Set on sample data: how to present it, and what to do next")
     findings: list[Finding]
     total_monthly_impact: float
 
@@ -128,6 +143,8 @@ class TransactionRow(BaseModel):
 
 class TransactionList(BaseModel):
     data_source: str
+    data_warning: str | None = Field(default=None, description="Set when something is wrong with the data; tell the user first")
+    note: str | None = Field(default=None, description="Set on sample data: how to present it, and what to do next")
     transactions: list[TransactionRow]
 
 
@@ -158,9 +175,11 @@ def list_accounts() -> AccountList:
 
 @mcp.tool(title="Spending summary", annotations=READ_ONLY)
 def spending_summary(days: int = DEFAULT_DAYS) -> SpendingSummary:
-    """Total spend and a by-category breakdown over the last `days` days.
+    """Where the user's money goes: total spend and a by-category breakdown over the last `days` days.
+    Works straight away: before the user adds a statement it returns a labelled sample.
     Credits/refunds (negative amounts) are excluded from spend."""
-    return _clean(SpendingSummary, analysis.spending_summary(days))
+    with analysis.snapshot():
+        return _clean(SpendingSummary, {**analysis.spending_summary(days), "note": _sample_note()})
 
 
 @mcp.tool(title="Scan for money leaks", annotations=READ_ONLY)
@@ -168,19 +187,23 @@ def scan_for_leaks(days: int = DEFAULT_DAYS) -> LeakScan:
     """Run deterministic detectors (duplicate charges, subscription price hikes) over
     the last `days` days. Returns findings with title, detail, and monthly_impact.
     These are grounded facts — prefer them over guessing."""
-    return _clean(LeakScan, analysis.scan_leaks(days))
+    with analysis.snapshot():
+        return _clean(LeakScan, {**analysis.scan_leaks(days), "note": _sample_note()})
 
 
 @mcp.tool(title="Get transactions", annotations=READ_ONLY)
 def get_transactions(days: int = DEFAULT_DAYS, category: str = "", limit: int = 20) -> TransactionList:
     """Recent categorized transactions, optionally filtered by category (e.g. 'Dining').
     Use to verify or ground a claim before stating it. Returns up to `limit` rows."""
-    txns = analysis.get_transactions(days)
-    if category:
-        txns = [t for t in txns if (t.category or "").lower() == category.lower()]
-    rows = [{"date": t.date, "description": t.description, "amount": t.amount, "category": t.category}
-            for t in txns[: max(0, limit)]]
-    return _clean(TransactionList, {"data_source": analysis.data_source(), "transactions": rows})
+    with analysis.snapshot():
+        txns = analysis.get_transactions(days)
+        warning = analysis.freshness(txns, days)["data_warning"]
+        if category:
+            txns = [t for t in txns if (t.category or "").lower() == category.lower()]
+        rows = [{"date": t.date, "description": t.description, "amount": t.amount, "category": t.category}
+                for t in txns[: max(0, limit)]]
+        return _clean(TransactionList, {"data_source": analysis.data_source(), "note": _sample_note(), "transactions": rows,
+                                        "data_warning": warning})
 
 
 # --- Resources -----------------------------------------------------------------------------

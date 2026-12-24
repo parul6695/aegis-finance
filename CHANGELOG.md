@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.1 — clearer first run
+
+- Before a statement is added, assistants now show the sample answer first, then name the exact folder to
+  save a statement in. They used to open with "I can't tell you" and "the folder Aegis reads".
+- Tools no longer fail when the OpenAI key is empty, wrong or out of credit: Aegis uses its own rules.
+- If macOS blocks the Downloads folder, answers still work and say how to allow it.
+- Fixed: tools called at the same time right after adding a statement could mix sample and real numbers.
+- One unreadable statement no longer breaks every answer, and Windows-encoded CSV files are read.
+- One download link that always points to the latest Claude Desktop extension, on the website, PyPI page,
+  README and setup guide.
+- The setup steps say to install the Claude Desktop app first, and what to do if the file won't open.
+
 ## 0.3.0 — current MCP, Responses API, tracing
 
 **MCP (the product surface)**

@@ -17,8 +17,16 @@ based on tools that read your real data. No bank login needed.
 
 ## Easiest: Claude Desktop (no coding)
 
-Double-click `aegis-finance-<version>.mcpb` (from the project's releases). Claude Desktop installs
-it and asks for your bank statements folder and an optional OpenAI API key. Done.
+1. Install the **[Claude Desktop app](https://claude.ai/download)** and sign in.
+2. **[Download the Aegis extension](https://github.com/parul6695/aegis-finance/releases/latest/download/aegis-finance.mcpb)**. (It is on GitHub. The "Release files" on
+   PyPI are for developers.)
+3. Double-click the downloaded `aegis-finance.mcpb`. Keep **Downloads** as the statements folder; the
+   OpenAI key is optional.
+4. Ask Claude: *"Use Aegis: where does my money go?"* You'll see a sample answer.
+5. For your own numbers, save a CSV or PDF statement from your bank's website in Downloads and ask again.
+
+If the file won't open, or for daily alerts, see
+**[Getting started](https://github.com/parul6695/aegis-finance/blob/main/docs/GETTING_STARTED.md)**.
 
 ## Quick start for developers (2 minutes)
 

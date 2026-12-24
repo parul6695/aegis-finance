@@ -110,3 +110,29 @@ async def test_data_source_resource_keeps_full_paths(statements_dir, monkeypatch
     async with Client(server.mcp) as c:
         ds = json.loads((await c.read_resource("aegis://data-source")).contents[0].text)
     assert ds["auto_import_from"] == [str(deep)] and ds["statements_dir"] == str(statements_dir)
+
+
+@pytest.mark.anyio
+async def test_sample_results_say_how_to_present_them_and_name_the_folder(monkeypatch):
+    from pathlib import Path
+
+    from aegis.mcp import server
+
+    monkeypatch.setattr(server.config, "DEMO_SAMPLE", False)
+    monkeypatch.setattr(server.analysis, "data_source", lambda: "sample")
+    monkeypatch.setattr(server.analysis, "IMPORT_DIRS", [Path.home() / "Downloads"])
+    monkeypatch.setattr(server.analysis, "sync_imports", lambda: [])
+    note = server._sample_note()
+    assert "~/Downloads" in note and "first" in note and str(Path.home()) not in note
+    assert len(note) <= 300  # longer notes are cut by the sanitizer
+    for tool in ("spending_summary", "scan_for_leaks", "get_transactions"):
+        assert (await _call(tool)).structured_content["note"] == note
+    monkeypatch.setattr(server.analysis, "data_source", lambda: "statements")
+    assert server._sample_note() is None
+
+
+def test_long_warnings_reach_the_user_in_full():
+    from aegis.safety import sanitize
+
+    text = "Aegis can't open the folder. " * 10
+    assert sanitize({"data_warning": text.strip()})["data_warning"] == text.strip()

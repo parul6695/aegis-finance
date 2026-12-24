@@ -7,6 +7,7 @@ frontier model on this narrow task — a great eval story.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +17,8 @@ from aegis.config import ARTIFACTS_DIR, CHEAP_MODEL, get_client
 from aegis.models import CATEGORIES, Transaction
 from aegis.observability.cost import log_llm_call
 from aegis.observability.tracing import trace
+
+log = logging.getLogger(__name__)
 
 # Keyword -> category. Cheap, deterministic, and easy to unit-test.
 _RULES: dict[str, str] = {
@@ -175,8 +178,9 @@ def categorize(transactions: list[Transaction]) -> list[Transaction]:
             # One LLM call per distinct merchant, in parallel: a cold start used to run them
             # one after another (about 2 minutes for ~100 transactions in a live test).
             with ThreadPoolExecutor(max_workers=_WORKERS) as pool:
-                for desc, cat in zip(todo, pool.map(lambda d: _llm_category(client, d), todo)):
-                    cache[desc] = cat
+                for desc, cat in zip(todo, pool.map(lambda d: _try_llm_category(client, d), todo)):
+                    if cat:  # a failed call is not remembered, so it is retried next time
+                        cache[desc] = cat
             _save_cache(cache)
         for desc, txns in pending.items():
             for t in txns:
@@ -190,6 +194,15 @@ CATEGORY_SCHEMA = {
     "required": ["category"],
     "additionalProperties": False,
 }
+
+
+def _try_llm_category(client, description: str) -> str | None:
+    """None when the LLM can't be reached (bad key, no credit, offline): answers still work."""
+    try:
+        return _llm_category(client, description)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("LLM categorization unavailable: %s", type(exc).__name__)
+        return None
 
 
 def _llm_category(client, description: str) -> str:

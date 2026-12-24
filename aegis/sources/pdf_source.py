@@ -132,7 +132,11 @@ class PdfStatementSource:
             if not page_text.strip():
                 continue
             safe = redact_text(page_text)  # redact BEFORE the LLM sees it
-            rows = _rows_via_llm(client, safe) if client is not None else _rows_via_regex(safe)
+            try:
+                rows = _rows_via_llm(client, safe) if client is not None else _rows_via_regex(safe)
+            except Exception:  # noqa: BLE001 - bad key or offline: use the local parser instead
+                client = None
+                rows = _rows_via_regex(safe)
             for r in rows:
                 try:
                     amount = float(r["amount"])
