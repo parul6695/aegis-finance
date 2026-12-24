@@ -13,7 +13,7 @@ Paths are relative to the project folder. `aegis/` is the installable package (p
 | `safety.py` | Prompt-injection hygiene for any text that leaves Aegis |
 | `llm.py` | The one seam for every LLM call (compatibility rules, Responses API, tracing) |
 | `upload.py` | Drag-and-drop statement import for the web app |
-| `app.py` | The unified web app: Ask Aegis, Observability, Review & correct, Add statements |
+| `app.py` | The unified web app (`aegis-app`): Ask Aegis, Observability, Review & correct, Add statements |
 | `sample_data/` | The bundled synthetic statement (ships in the wheel) |
 | `sources/` | Getting transactions in — see below |
 | `ingestion/categorizer.py` | Rules → classical ML → LLM categorization |

@@ -44,7 +44,7 @@ transactions behind it.
 | **Tool-calling LLM API** | OpenAI's Responses API when talking to OpenAI directly (reasoning stays on during tool calls); Chat Completions for local/gateway endpoints. Strict JSON-schema output for categorize / PDF / CSV, with automatic fallback. | `chat/agent.py`, `mcp/client.py`, `llm.py` |
 | **Tracing** | OpenTelemetry GenAI spans for every LLM call, nested under pipeline steps. Opt-in OTLP export (e.g. Langfuse); metadata only, never prompts or transaction text. | `observability/otel.py` |
 | **Trust layer** | Cost/latency/trace logging, groundedness + LLM-judge metrics, drift gate, feedback → retrain loop. | `observability/`, `eval/`, `feedback/` |
-| **Quality gate** | 153 offline tests (categorizer, detectors, analysis, MCP over the real protocol, injection, model plumbing, Responses API path, tracing incl. a no-content-leak check), a separate CrewAI job, plus an accuracy gate, run in CI on every change. CI also blocks private package mirrors in `uv.lock`. | `tests/`, `.github/workflows/ci.yml` |
+| **Quality gate** | 158 offline tests (categorizer, detectors, analysis, MCP over the real protocol, injection, model plumbing, Responses API path, tracing incl. a no-content-leak check), a separate CrewAI job, plus an accuracy gate, run in CI on every change. CI also blocks private package mirrors in `uv.lock`. | `tests/`, `.github/workflows/ci.yml` |
 
 Where data lives: everything Aegis writes goes to `AEGIS_HOME`. Installed: `~/.aegis`
 (statements in `~/.aegis/statements/`). Source checkout: this folder, with statements in the

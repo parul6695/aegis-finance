@@ -98,7 +98,17 @@
           <p>"Where does my money go?" "Did any subscription get more expensive?" Claude answers using your transactions.</p>
         </li>
       </ol>
-      <p class="contact">Want daily alerts or linked cards? See the <a href="https://github.com/parul6695/aegis-finance/blob/main/docs/GETTING_STARTED.md">setup guide</a>.</p>
+      <h3 class="ways-title">Other ways to use it</h3>
+      <table class="ledger ways">
+        <thead><tr><th scope="col">Way</th><th scope="col">Setup</th><th scope="col">OpenAI key</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Claude Desktop</th><td>The steps above. No code</td><td>Not needed</td></tr>
+          <tr><th scope="row">Claude Code, Cursor</th><td>One command or setting</td><td>Not needed</td></tr>
+          <tr><th scope="row">In your browser, without Claude</th><td>One command</td><td>For its chat only</td></tr>
+          <tr><th scope="row">Daily alerts</th><td>Source code and a Mac</td><td>Not needed</td></tr>
+        </tbody>
+      </table>
+      <p class="contact">Step-by-step for each one: see the <a href="https://github.com/parul6695/aegis-finance/blob/main/docs/GETTING_STARTED.md">setup guide</a>.</p>
     </section>
 
     <section id="privacy" class="band" aria-labelledby="privacy-title">
@@ -164,6 +174,18 @@
       <details>
         <summary>Is this financial advice?</summary>
         <p>No. Aegis describes your spending and flags charges worth a look. It doesn't recommend investments, loans or taxes.</p>
+      </details>
+      <details>
+        <summary>Do I need an OpenAI key?</summary>
+        <p>No. Your Claude account writes the answers, and Aegis does the math with regular code. A key is optional: it helps sort shops Aegis doesn't recognize and read PDF statements, and it powers the chat in the web app. Without one, use CSV statements for the best results.</p>
+      </details>
+      <details>
+        <summary>Can't I just upload my statement to Claude?</summary>
+        <p>For one question, yes. With Aegis you save statements once, tested code does the totals, new problems are flagged once, and you can check its accuracy and correct it.</p>
+      </details>
+      <details>
+        <summary>Can I use it on my phone?</summary>
+        <p>Alerts can reach your phone. Asking questions needs a computer, because Aegis and your statements stay there.</p>
       </details>
       <details>
         <summary>Which assistants does it work with?</summary>

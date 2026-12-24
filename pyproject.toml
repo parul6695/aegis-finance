@@ -3,8 +3,8 @@
 # ("aegis-finance-mcp") so `uvx aegis-finance-mcp` works in one shot.
 [project]
 name = "aegis-finance-mcp"
-version = "0.3.1"
-description = "Aegis: a private finance guardian for the AI assistant you already use. An MCP server that finds money leaks in your own statements."
+version = "0.3.2"
+description = "Private money assistant for Claude and other AI assistants: spending, duplicate charges and price increases from your own bank statements. No bank login or API key needed."
 readme = "README_PYPI.md"
 license = { text = "MIT" }
 authors = [{ name = "Parul Gupta", email = "parulmscs@gmail.com" }]
@@ -38,6 +38,8 @@ aegis-finance-mcp = "aegis.mcp.server:main"
 aegis-import = "aegis.sources.discovery:main"
 # Alert once about each new duplicate charge or price increase (console, optional Pushover).
 aegis-alerts = "aegis.monitor.alerts:main"
+# The local web app: chat (needs an OpenAI key), dashboard, corrections, drag-and-drop import.
+aegis-app = "aegis.app:main"
 
 [project.urls]
 Homepage = "https://github.com/parul6695/aegis-finance"

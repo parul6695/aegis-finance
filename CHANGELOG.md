@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.2 — the web app, explained
+
+- New `aegis-app` command opens the web app: `uvx --from aegis-finance-mcp aegis-app`.
+- Without an OpenAI key, the app's chat says what to do (ask in Claude for free, or where to add a key).
+  A wrong key, no credit or no connection is explained in plain words too.
+- The app's header showed "Sample data" even when it was using your statements. Fixed.
+- One "Choose how to use it" section on the PyPI page, README and website: every way to run Aegis, with or
+  without code, and with or without a key.
+- The setup guide covers the web app, and what works with and without a key.
+
 ## 0.3.1 — clearer first run
 
 - Before a statement is added, assistants now show the sample answer first, then name the exact folder to

@@ -45,7 +45,11 @@ For Claude Desktop or Cursor, put the same command and arguments in the host's M
 
 ## The web app
 
+The chat needs an OpenAI key or a local model (`AEGIS_LLM_BASE_URL`); the other tabs do not.
+
 ```bash
+uvx --from aegis-finance-mcp aegis-app            # installed package; settings in ~/.aegis/.env
+uv run aegis-app                                  # same, from this source tree; settings in ./.env
 uv run python scripts/run_app.py                  # http://127.0.0.1:7870
 uv run python scripts/run_app.py --demo           # bundled sample only: safe to show or record
 uv run python scripts/run_app.py --share --demo   # temporary public link; always with --demo

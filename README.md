@@ -1,45 +1,133 @@
 # Aegis: a private money assistant for Claude
 
-**Ask Claude where your money goes. Aegis reads the bank statements saved on your computer, answers
-your questions, and alerts you to new duplicate charges and subscription price increases.** No bank
-login needed, and you can check its accuracy yourself.
+**Ask where your money goes, and get told when something changes.** Aegis reads the bank and card statements
+saved on your computer, breaks down your spending, and finds duplicate charges and subscription price
+increases. It runs inside Claude and other AI assistants, or on its own in your browser.
 
-It works in Claude, Cursor and any MCP host, or in its own chat app. Your statement files stay on your
-computer; your assistant sees only the results it asks for. It checks once a day, not in real time, and
-it is not fraud detection.
+**Why not just upload a statement to Claude?** For one question, you can. Aegis is for everything after that: you
+save statements once, tested code does the totals, new problems are flagged once, and you can check its
+accuracy and correct it. Your statement files stay on your computer, card numbers are masked, and no bank
+login is needed.
 
 **[Watch the 86-second tour](site/assets/demo.mp4)** (sample data, AI-generated voice). New here? Follow **[Getting started](docs/GETTING_STARTED.md)**.
 
-## Use it with your own assistant (local-first)
+## Choose how to use it
 
-**No coding: Claude Desktop.** Install the [Claude Desktop app](https://claude.ai/download), then
-**[download the Aegis extension](https://github.com/parul6695/aegis-finance/releases/latest/download/aegis-finance.mcpb)** and double-click it. Ask *"Use Aegis: where does my money go?"* to see
-a sample answer. For your own numbers, save a bank statement in Downloads and ask again.
+| Way | Setup | OpenAI key | Best for |
+|---|---|---|---|
+| **1. Claude Desktop** | Two downloads. No code | Not needed | Most people |
+| **2. Claude Code, Cursor or another MCP assistant** | One command or setting | Not needed | People who already use one |
+| **3. Web app in your browser** | One command | Needed for its chat only | Using Aegis without Claude |
+| **4. Alerts** | One command to check now; the daily schedule needs the source code and a Mac | Not needed | Catching new charges |
+| **5. Source code** | Clone the repo | Optional | Developers |
 
-**Developers:**
+Every way starts with built-in **sample data**, clearly labelled, so you can try it before adding a statement.
+Ways 2 to 5 use [uv](https://docs.astral.sh/uv/getting-started/installation/), a free tool that downloads and runs
+Aegis for you. You don't need to install Python.
 
-Aegis ships as an MCP server (`aegis-finance-mcp`) plus an Agent Skill, so it plugs into
-Claude, Cursor, or any MCP host. Your statements stay on your machine:
+### 1. Claude Desktop (no code, no key)
+
+1. Install the **[Claude Desktop app](https://claude.ai/download)** and sign in.
+2. **[Download the Aegis extension](https://github.com/parul6695/aegis-finance/releases/latest/download/aegis-finance.mcpb)** and double-click it. Keep **Downloads** as the statements folder and
+   leave the OpenAI key empty.
+3. In a new chat, ask: *"Use Aegis: where does my money go?"* You'll see a sample answer.
+4. Save a CSV statement from your bank's website in Downloads, and ask again for your own numbers.
+   There is nothing to upload to Claude.
+
+### 2. Claude Code, Cursor or another assistant (no key)
+
+Claude Code:
 
 ```bash
-uvx aegis-finance-mcp                 # or add {"command":"uvx","args":["aegis-finance-mcp"]} to your MCP config
+claude mcp add aegis -e AEGIS_IMPORT_DIRS=~/Downloads -- uvx aegis-finance-mcp
 ```
 
-**Getting your statements in (no server, nothing uploaded):**
+Cursor and others, in the MCP settings file:
+
+```json
+{ "mcpServers": { "aegis": { "command": "uvx", "args": ["aegis-finance-mcp"],
+  "env": { "AEGIS_IMPORT_DIRS": "~/Downloads" } } } }
+```
+
+### 3. Web app (no Claude)
+
+```bash
+uvx --from aegis-finance-mcp aegis-app
+```
+
+It opens http://127.0.0.1:7870 on your own computer, with a chat, a dashboard, a page to fix categories, and
+drag-and-drop for statements. Everything except the chat and AI scoring works without a key.
+
+### 4. Alerts (no key)
+
+```bash
+uvx --from aegis-finance-mcp aegis-alerts
+```
+
+It reports each new duplicate charge or subscription price increase once. For a daily check, and alerts on your
+phone, see [Getting started](docs/GETTING_STARTED.md).
+
+### 5. Source code (developers)
+
+```bash
+git clone https://github.com/parul6695/aegis-finance.git && cd aegis-finance
+uv sync
+uv run python scripts/run_app.py --demo      # web app, sample data only
+uv run aegis-alerts                          # check for new charges
+uv run aegis-finance-mcp                     # the MCP server
+uv run pytest                                # tests, no key needed
+```
+
+Settings go in `.env` in the project folder (`cp .env.example .env`).
+
+### Settings for ways 3 and 4
+
+These two read settings from the file `~/.aegis/.env`. Create it once:
+
+```bash
+mkdir -p ~/.aegis
+echo 'AEGIS_IMPORT_DIRS=~/Downloads' >> ~/.aegis/.env     # find statements in Downloads
+echo 'OPENAI_API_KEY=your-key' >> ~/.aegis/.env           # optional
+```
+
+## With or without an OpenAI key
+
+In Claude, **your Claude account writes the answers and Aegis does the math with regular code**, so no key is
+needed. If you add your own key, OpenAI charges your account, and Aegis uses it for this:
+
+| | Without a key | With a key |
+|---|---|---|
+| Questions in Claude, totals, duplicates, price increases, alerts | Yes | Yes |
+| Shops Aegis doesn't recognize | Filed under "Other" | Sorted by AI (`gpt-6-luna`) |
+| PDF statements | Simple reading; may miss rows, so prefer CSV | Read by AI (`gpt-6-luna`) |
+| CSV files with unusual column names | May not be read | Matched by AI (`gpt-6-luna`) |
+| Chat in the web app | No | Yes (`gpt-6.1-terra`) |
+
+Prefer a local model? Set `AEGIS_LLM_BASE_URL` to any OpenAI-compatible server, such as Ollama.
+
+## What it doesn't do
+
+- It checks when you ask, or once a day. It is **not real-time and not fraud detection**.
+- There is no phone app or online version: it runs on your computer. Alerts can reach your phone.
+- Windows should work but is untested. The daily schedule is Mac only.
+
+## Adding statements
 
 - **Auto-import:** set `AEGIS_IMPORT_DIRS=~/Downloads` once. New bank statements saved there are
   recognized by their structure and copied into the statements folder on the next question.
 - **Command:** `aegis-import ~/Downloads` previews; add `--yes` to import.
-- **Drag and drop:** the "Add statements" tab in the app (`scripts/run_app.py`).
+- **Drag and drop:** the "Add statements" tab in the web app: `uvx --from aegis-finance-mcp aegis-app`.
 - **Live sync:** with Sophtron aggregator credentials, transactions are pulled automatically.
   Manage it with `scripts/sophtron_connect.py` (see and link connections),
   `scripts/run_sophtron.py --refresh` (re-pull, with bank verification) and
   `scripts/sophtron_daily_refresh.py --install` (daily refresh that notifies only when you need to act).
 
+## For developers
+
 - Works with zero config on a bundled sample. Every result is labeled `data_source`.
 - `AEGIS_OFFLINE=1` never calls an LLM. `AEGIS_LLM_BASE_URL` points the optional fallback at a local model.
 - Tool output is sanitized against prompt injection from merchant text (`aegis/safety.py`).
-- Tests: `uv run --no-config pytest` (153 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
+- Tests: `uv run --no-config pytest` (158 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
 
 See `CHANGELOG.md` for what changed in each release.
 

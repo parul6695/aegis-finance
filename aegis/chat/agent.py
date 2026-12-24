@@ -10,7 +10,7 @@ import json
 import logging
 
 from aegis import analysis
-from aegis.config import SMART_MODEL, get_client, uses_responses_api
+from aegis.config import AEGIS_HOME, SMART_MODEL, get_client, uses_responses_api
 from aegis.llm import chat_completion, function_calls, responses_create, to_responses_tools
 from aegis.observability.cost import log_llm_call
 from aegis.rag import chroma_store
@@ -169,12 +169,52 @@ def _history_text(content) -> str:
     return ""
 
 
+def _env_file() -> str:
+    from pathlib import Path
+
+    return str(AEGIS_HOME / ".env").replace(str(Path.home()), "~")
+
+
+def no_key_message() -> str:
+    return (
+        "**This chat needs an OpenAI API key.** You have two options:\n\n"
+        "1. **Free:** ask your questions in Claude instead. Aegis works there with no key. "
+        "[How to set it up](https://github.com/parul6695/aegis-finance/blob/main/docs/GETTING_STARTED.md)\n"
+        f"2. **Use this chat:** create a key at [platform.openai.com](https://platform.openai.com/api-keys), add the "
+        f"line `OPENAI_API_KEY=your-key` to the file `{_env_file()}`, then restart Aegis. OpenAI charges your account "
+        "for each question.\n\n"
+        "The **Review & correct** and **Add statements** tabs work without a key."
+    )
+
+
+def _llm_problem(exc: Exception) -> str:
+    """Plain words for the failures a user can fix; the details go to the log."""
+    text = str(exc).lower()
+    if "insufficient_quota" in text or "exceeded your current quota" in text:
+        why = "Your OpenAI account has no credit left. Add credit at platform.openai.com, then ask again."
+    elif type(exc).__name__ == "AuthenticationError" or "invalid_api_key" in text:
+        why = f"OpenAI did not accept your API key. Check `OPENAI_API_KEY` in `{_env_file()}`, then restart Aegis."
+    elif type(exc).__name__ in ("APIConnectionError", "APITimeoutError"):
+        why = "Could not reach the AI service. Check your internet connection, then ask again."
+    else:
+        why = "The AI service returned an error. Please try again."
+    return f"**No answer this time.** {why}"
+
+
 def respond(message: str, history: list[dict]):
     """Gradio ChatInterface generator (type='messages'). Yields progressive text."""
     client = get_client()
     if client is None:
-        yield "No OpenAI client configured — set OPENAI_API_KEY in your .env."
+        yield no_key_message()
         return
+    try:
+        yield from _respond(client, message, history)
+    except Exception as exc:  # noqa: BLE001 - shown to the user in plain words
+        logging.getLogger(__name__).warning("chat failed: %r", exc)
+        yield _llm_problem(exc)
+
+
+def _respond(client, message: str, history: list[dict]):
 
     messages: list[dict] = [{"role": "system", "content": SYSTEM}]
     for h in history or []:

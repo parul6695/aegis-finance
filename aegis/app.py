@@ -5,7 +5,8 @@ into one branded app on one port (instead of chat=7860, dashboard=7862,
 feedback=7861). This is a thin composition over the existing `build_*` functions,
 so each UI still runs standalone for focused debugging.
 
-    uv run python scripts/run_app.py
+    aegis-app                             # installed: uvx --from aegis-finance-mcp aegis-app
+    uv run python scripts/run_app.py      # source checkout (adds --demo and --share)
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ import gradio as gr
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from aegis.chat.app import build_chat  # noqa: E402
-from aegis.config import SMART_MODEL, has_openai, has_sophtron  # noqa: E402
+from aegis.config import SMART_MODEL, has_openai  # noqa: E402
 from aegis.dashboard.app import build_dashboard  # noqa: E402
 from aegis.feedback.review import build_review  # noqa: E402
 
@@ -50,9 +51,11 @@ def _badges_html() -> str:
     source (live cards vs bundled sample) and whether an LLM key is present."""
     from aegis.config import DEMO_SAMPLE
 
-    source = ("🟡 Sample data (demo mode)" if DEMO_SAMPLE else
-              "🟢 Live cards" if has_sophtron() else "🟡 Sample data")
-    llm = f"🟢 OpenAI · {SMART_MODEL}" if has_openai() else "⚪ Offline · rule-based"
+    from aegis.analysis import data_source
+
+    source = "🟡 Sample data (demo mode)" if DEMO_SAMPLE else {
+        "aggregator": "🟢 Linked cards", "statements": "🟢 Your statements"}.get(data_source(), "🟡 Sample data")
+    llm = f"🟢 OpenAI · {SMART_MODEL}" if has_openai() else "⚪ No key (chat is off)"
     return (
         "<div id='aegis-badges'>"
         f"<span class='pill'>Data: {source}</span>"
@@ -101,5 +104,15 @@ def build_app() -> gr.Blocks:
     return app
 
 
+def main() -> int:
+    """`aegis-app`: open the web app (chat, dashboard, corrections, add statements) on this computer."""
+    import os
+
+    port = int(os.getenv("AEGIS_APP_PORT") or 7870)
+    print(f"Starting Aegis. When it is ready, open http://127.0.0.1:{port} (press Ctrl+C here to stop).")
+    build_app().launch(server_name="127.0.0.1", server_port=port, theme=THEME, css=CSS, inbrowser=not os.getenv("CI"))
+    return 0
+
+
 if __name__ == "__main__":
-    build_app().launch(server_port=7870, theme=THEME, css=CSS)
+    raise SystemExit(main())
