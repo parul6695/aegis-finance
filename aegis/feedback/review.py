@@ -66,7 +66,7 @@ def build_review() -> gr.Blocks:
             "# ✍️ Review & correct categories\n"
             "Edit any wrong value in the **corrected** column, then **Save**. "
             "**Promote + retrain** folds your corrections into the golden set and retrains the "
-            f"model, showing before/after accuracy.\n\nValid categories: `{', '.join(CATEGORIES)}`"
+            f"model. It is scored on transactions it never saw, and discarded if it does worse.\n\nValid categories: `{', '.join(CATEGORIES)}`"
         )
         df = gr.Dataframe(value=_load_df(), interactive=True, wrap=True, label="Recent transactions")
         with gr.Row():

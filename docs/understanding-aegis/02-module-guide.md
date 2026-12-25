@@ -24,8 +24,8 @@ Paths are relative to the project folder. `aegis/` is the installable package (p
 | `chat/agent.py`, `chat/app.py` | The built-in web chat and its Gradio UI |
 | `crew/` | CrewAI demo: analyst → critic → notifier, with a deterministic total guardrail. Runs in its own environment |
 | `rag/` | Vector search over transactions for the web chat (Chroma, OpenAI embeddings) |
-| `eval/` | `run_eval.py` (accuracy gate), `metrics.py` (groundedness, judge), `run_metrics.py`, `drift_monitor.py`, `frontier_bakeoff.py` (model comparison) |
-| `feedback/` | `store.py`, `review.py` (UI), `retrain.py` (measured before/after) |
+| `eval/` | `run_eval.py` (accuracy gate), `metrics.py` (groundedness, judge), `run_metrics.py`, `accuracy_watch.py` (daily check), `drift_monitor.py`, `frontier_bakeoff.py` (model comparison) |
+| `feedback/` | `store.py`, `review.py` (UI), `retrain.py` (scored on held-out merchants; a worse model is discarded) |
 | `finetune/` | Dataset building, classical model, OpenAI fine-tune (reference only), QLoRA notebook |
 | `observability/` | `cost.py`, `tracing.py`, `otel.py` |
 | `dashboard/app.py` | Quality and cost dashboard |

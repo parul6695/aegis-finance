@@ -127,7 +127,7 @@ Prefer a local model? Set `AEGIS_LLM_BASE_URL` to any OpenAI-compatible server, 
 - Works with zero config on a bundled sample. Every result is labeled `data_source`.
 - `AEGIS_OFFLINE=1` never calls an LLM. `AEGIS_LLM_BASE_URL` points the optional fallback at a local model.
 - Tool output is sanitized against prompt injection from merchant text (`aegis/safety.py`).
-- Tests: `uv run --no-config pytest` (158 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
+- Tests: `uv run --no-config pytest` (163 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
 
 See `CHANGELOG.md` for what changed in each release.
 
@@ -230,7 +230,7 @@ flowchart LR
 | **4.6** | Drift monitor: baseline-vs-latest regression gate + scheduled alert job | ✅ done |
 | **6** | MCP server + client (agents call Aegis tools over stdio); packaged & installable as `aegis-finance-mcp` | ✅ done |
 | **9** | Fine-tuning: dataset + classical-ML bake-off + OpenAI FT (deprecated) + QLoRA (Colab) | ✅ done |
-| **10** | Feedback loop: correct → golden set → retrain → deploy, with measured before/after | ✅ done |
+| **10** | Feedback loop: correct → golden set → retrain → scored on unseen merchants → deploy or discard, plus a daily accuracy watch | ✅ done |
 | 2b | Multi-modal receipts (vision) + Whisper audio + web enrichment ingestion | ⬜ |
 | **v0.2** | Local-first release: statements folder, offline/local-LLM modes, prompt-injection hardening, `data_source` labels, Agent Skill, test suite + CI quality gate, packaging fixes | ✅ done |
 | — | LLM-path evals (LLM-as-judge, groundedness) in CI with a budgeted API key | ⬜ |
@@ -602,21 +602,22 @@ A model is only trustworthy if it can be *corrected*. Aegis closes the loop:
 2. **Promote** — corrections are folded into the human-verified golden set
    (`private/golden_real.jsonl`, deduped by description), so the eval truth grows from
    real usage instead of staying static.
-3. **Retrain** — `aegis/feedback/retrain.py` rebuilds the classical-ML categorizer's
-   training data (synthetic base + your corrections), retrains, and reports a **measured
-   before/after** on the golden set:
+3. **Retrain** — `aegis/feedback/retrain.py` retrains the classical-ML categorizer on the synthetic
+   base plus your corrections, and answers two separate questions:
+   - *Is it better in general?* Accuracy on **held-out** labelled transactions only: merchants that
+     appear in no correction. Fewer than 10 of those and it says "not measured yet".
+   - *Did it take the corrections?* A count, not an accuracy, because it trained on them.
 
-```text
-Retrained classical-ML categorizer.
-- Corrections folded in: 8
-- Training examples: 450 -> 458
-- Accuracy on golden set: 54% -> 75% (+21%)
-```
+   A new model that does worse on the held-out examples than the current one is **discarded**.
 
 4. **Deploy** — set `AEGIS_USE_SKLEARN=1` and the categorizer routes its non-rule path
    through the retrained model, so the next import uses what it just learned. Correct →
    retrain → used in production, all from one loop.
 
-> **Why it matters:** answers *"how did you handle drift/degradation, and how did you get
-> people to trust the model?"* — with a concrete, measurable learning loop where user
-> feedback demonstrably moves the accuracy number, not a hand-wave.
+5. **Watch** — corrections stay in the private golden set as test cases. The daily job re-scores them
+   (`aegis/eval/accuracy_watch.py`) and alerts once if accuracy falls more than 5 points below its recent best.
+   The LLM step is left out, so the check is free and sends nothing anywhere.
+
+> **An earlier version got this wrong.** It scored the retrained model on a set that included the
+> corrected items, so part of any gain was memory. A reader's question on LinkedIn exposed it. The
+> figure it produced has been removed from these docs.

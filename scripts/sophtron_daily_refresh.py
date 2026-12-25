@@ -9,7 +9,8 @@ Each run asks Sophtron to re-pull every linked credit card (one refresh per card
 links are skipped), then checks how fresh the data is. It never waits for input: if a bank
 asks for verification (MFA), the refresh stops and you are told to run the interactive
 command (`scripts/run_sophtron.py --refresh`). Then aegis/monitor/alerts.py sends each new
-money finding once. Without Sophtron, only that check runs, on your statement files. Quiet when
+money finding once, and aegis/eval/accuracy_watch.py checks that categories have not got worse.
+Without Sophtron, only those checks run, on your statement files. Quiet when
 everything synced and nothing is new.
 
 Notifications: a macOS notification, plus Pushover when PUSHOVER_USER / PUSHOVER_TOKEN are
@@ -75,6 +76,7 @@ def run_once() -> int:
 
     if not has_sophtron():
         _money_alerts()  # statement files: nothing to refresh, but still worth checking
+        _accuracy_check()
         return 0
     client = SophtronClient()
     unattended = Prompter(interactive=False)  # never block on MFA in a scheduled job
@@ -102,6 +104,7 @@ def run_once() -> int:
         _mac_notify(title, message)
         notify(title, message)  # console, plus Pushover when configured
     _money_alerts()
+    _accuracy_check()
     return 0
 
 
@@ -113,6 +116,14 @@ def _money_alerts() -> None:
         _mac_notify(*alerts.message(new))
     else:
         print("No new charges to check.")
+
+
+def _accuracy_check() -> None:
+    from aegis.eval import accuracy_watch
+
+    r = accuracy_watch.check()
+    print("Category accuracy: too few checked transactions to measure." if r is None else
+          f"Category accuracy without AI help: {r['right']} of {r['cases']} right" + (" (DROPPED)." if r["dropped"] else "."))
 
 
 def build_plist(hour: int, minute: int, uv: str, project: Path, log_dir: Path) -> bytes:

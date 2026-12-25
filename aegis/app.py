@@ -78,10 +78,10 @@ def build_app() -> gr.Blocks:
 
     chat, dashboard, review = build_chat(), build_dashboard(), build_review()
     upload = None if PUBLIC_DEMO else build_upload()  # never on a shared deployment
-    with gr.Blocks(title="Aegis — private finance guardian") as app:
+    with gr.Blocks(title="Aegis: private money assistant") as app:
         gr.HTML(
             "<div id='aegis-hero'>"
-            "<h1>🛡️ Aegis — a private finance guardian for the AI assistant you already use</h1>"
+            "<h1>🛡️ Aegis: a private money assistant that shows its work</h1>"
             "<p>Finds money leaks in your own statements, answers only from your data, and "
             "measures its own accuracy, with evaluation, observability and a feedback loop.</p>"
             f"{_badges_html()}"

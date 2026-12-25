@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.3 — an honest feedback test
+
+- **Fixed: retraining accuracy was inflated.** The new model was scored on a set that included the corrected
+  items it had just trained on. It is now scored only on merchants that appear in no correction, and says
+  "not measured yet" when there are too few. The old before/after figure is removed from the docs.
+- A retrained model that does worse on unseen transactions is discarded. It used to be saved regardless.
+- The daily job re-checks all your corrections as test cases and alerts once if accuracy slips by more than
+  5 points. Free, and nothing leaves your computer.
+
 ## 0.3.2 — the web app, explained
 
 - New `aegis-app` command opens the web app: `uvx --from aegis-finance-mcp aegis-app`.

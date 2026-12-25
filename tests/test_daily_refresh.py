@@ -36,7 +36,8 @@ def test_without_linked_accounts_the_daily_job_still_checks_statements(monkeypat
     called = []
     monkeypatch.setattr(config, "has_sophtron", lambda: False)
     monkeypatch.setattr(daily, "_money_alerts", lambda: called.append(1))
-    assert daily.run_once() == 0 and called == [1]
+    monkeypatch.setattr(daily, "_accuracy_check", lambda: called.append(2))
+    assert daily.run_once() == 0 and called == [1, 2]
 
 
 def test_launchd_job_runs_the_script_daily_through_uv(tmp_path):

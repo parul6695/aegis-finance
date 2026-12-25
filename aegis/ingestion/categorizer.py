@@ -158,9 +158,9 @@ def _save_cache(cache: dict[str, str]) -> None:
 
 
 @trace("ingestion.categorize")
-def categorize(transactions: list[Transaction]) -> list[Transaction]:
+def categorize(transactions: list[Transaction], use_llm: bool = True) -> list[Transaction]:
     """rules -> bank's own label -> classical ML -> remembered LLM answer -> LLM (parallel)."""
-    client = get_client()
+    client = get_client() if use_llm else None
     sk = _load_sklearn()
     pending: dict[str, list[Transaction]] = {}
     for t in transactions:

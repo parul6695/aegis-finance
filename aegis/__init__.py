@@ -1,1 +1,1 @@
-"""Aegis — a private finance guardian for the AI assistant you already use."""
+"""Aegis: a private money assistant for Claude and other AI assistants."""

@@ -1,14 +1,19 @@
-"""Close the loop: fold user corrections into training data and retrain, with a
-measured before/after on the real golden set.
+"""Close the loop: fold user corrections into training data and retrain, measured fairly.
 
-Baseline = classical-ML categorizer trained on synthetic data only.
-Improved  = same, plus the user's real corrections (feedback + promoted golden items).
-Both are scored on private/golden_real.jsonl, so you see the exact lift from feedback.
-The improved model is persisted to the same path the categorizer/bake-off use.
+Two different questions, never mixed into one number:
+- Did it get better in general? Scored on HELD-OUT examples only: hand-labelled transactions
+  whose merchant is in none of the corrections. Testing on the corrected items themselves would
+  mostly measure memory.
+- Did it take the corrections? A plain count of corrected items the new model now gets right.
+  These are training examples, so this is reported as a count, never as accuracy.
+
+A new model that does worse on the held-out examples than the one in use is discarded.
 """
 from __future__ import annotations
 
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -19,6 +24,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from aegis.feedback.store import GOLDEN_REAL, corrected_pairs  # noqa: E402
 from aegis.finetune import dataset  # noqa: E402
 from aegis.finetune.sklearn_model import _MODEL_FILE  # noqa: E402
+
+
+# Below this many held-out examples, one answer moves the score too much to mean anything.
+MIN_HELD_OUT = 10
+
+
+def _merchant(description: str) -> str:
+    """"CAFE ROMA #12 SEATTLE" and "CAFE ROMA #48 AUSTIN" are one merchant: the first two words."""
+    return " ".join(re.findall(r"[a-z]+", description.lower())[:2])
+
+
+def held_out(golden: list[tuple[str, str]], corrections: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Labelled examples whose merchant appears in no correction."""
+    seen = {_merchant(d) for d, _ in corrections}
+    return [(d, c) for d, c in golden if _merchant(d) not in seen]
 
 
 def _load_golden() -> list[tuple[str, str]]:
@@ -41,50 +61,53 @@ def _train(pairs: list[tuple[str, str]]):
     return pipe
 
 
-def _accuracy(pipe, golden: list[tuple[str, str]]) -> float:
-    if not golden:
-        return 0.0
-    preds = pipe.predict([g[0] for g in golden])
-    return sum(p == g[1] for p, g in zip(preds, golden)) / len(golden)
+def _correct(pipe, rows: list[tuple[str, str]]) -> int:
+    return sum(p == c for p, (_, c) in zip(pipe.predict([d for d, _ in rows]), rows)) if rows else 0
+
+
+def _save(pipe) -> None:
+    tmp = _MODEL_FILE.with_suffix(".tmp")
+    joblib.dump(pipe, tmp)
+    os.replace(tmp, _MODEL_FILE)  # never leave a half-written model behind
 
 
 def run() -> dict:
-    golden = _load_golden()
     fb = corrected_pairs()
+    test = held_out(_load_golden(), fb)
     base_pairs = [(r["description"], r["category"]) for r in dataset.generate()]
 
-    before_pipe = _train(base_pairs)
-    before = _accuracy(before_pipe, golden)
-
-    improved_pipe = _train(base_pairs + fb)
-    after = _accuracy(improved_pipe, golden)
-
-    joblib.dump(improved_pipe, _MODEL_FILE)  # persist the improved model for the product
-
-    summary = {
-        "golden_size": len(golden),
-        "corrections_used": len(fb),
-        "train_before": len(base_pairs),
-        "train_after": len(base_pairs) + len(fb),
-        "accuracy_before": before,
-        "accuracy_after": after,
-        "delta": after - before,
-        "model_path": str(_MODEL_FILE),
+    # "Before" is the model in use now; a first retrain is compared with one trained on no corrections.
+    before_pipe = joblib.load(_MODEL_FILE) if _MODEL_FILE.exists() else _train(base_pairs)
+    new_pipe = _train(base_pairs + fb)
+    before, after = _correct(before_pipe, test), _correct(new_pipe, test)
+    measurable = len(test) >= MIN_HELD_OUT
+    kept = bool(fb) and not (measurable and after < before)
+    if kept:
+        _save(new_pipe)
+    return {
+        "corrections": len(fb),
+        "corrections_learned": _correct(new_pipe, fb),
+        "held_out": len(test),
+        "held_out_before": before,
+        "held_out_after": after,
+        "measurable": measurable,
+        "saved": kept,
     }
-    return summary
 
 
 def format_summary(s: dict) -> str:
-    if not s.get("golden_size"):
-        return "No golden set yet — correct a few categories first."
-    return (
-        f"Retrained classical-ML categorizer.\n"
-        f"- Corrections folded in: {s['corrections_used']}\n"
-        f"- Training examples: {s['train_before']} -> {s['train_after']}\n"
-        f"- Accuracy on golden set: {s['accuracy_before']:.0%} -> {s['accuracy_after']:.0%} "
-        f"({s['delta']:+.0%})\n"
-        f"- Saved improved model to {s['model_path']}"
-    )
+    if not s["corrections"]:
+        return "No corrections yet. Fix a category above, save it, then retrain."
+    n = s["held_out"]
+    lines = [f"- Corrections it now gets right: {s['corrections_learned']} of {s['corrections']} (it trained on these)"]
+    if s["measurable"]:
+        lines.append(f"- Accuracy on {n} transactions it never saw: "
+                     f"{s['held_out_before'] / n:.0%} -> {s['held_out_after'] / n:.0%}")
+    else:
+        lines.append(f"- Accuracy on transactions it never saw: not measured yet ({n} labelled; needs {MIN_HELD_OUT})")
+    head = ("**New model saved.**" if s["saved"] else
+            "**New model discarded:** it did worse on transactions it never saw. The current model stays in use.")
+    return head + "\n" + "\n".join(lines)
 
 
 if __name__ == "__main__":

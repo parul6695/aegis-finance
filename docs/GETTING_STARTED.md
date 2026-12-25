@@ -140,6 +140,7 @@ With a key, some statement text goes to OpenAI, with card numbers masked. See th
 
 ```
 refresh linked cards → look for duplicates and price increases → alert once per new finding
+                     → re-check the categories you corrected → alert once if accuracy slips
 ```
 
 ## What to expect

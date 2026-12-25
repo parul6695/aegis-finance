@@ -10,7 +10,7 @@ For a step-by-step walkthrough and the reasoning behind design choices, see
 
 ---
 
-## Current state (v0.3.0, updated 2026-12-21)
+## Current state (v0.3.3, updated 2026-12-24)
 
 **Read this section first.** It is the single snapshot of what Aegis does today, how it fits
 together, which models it uses, and what's next. The reading guide further down explains the
@@ -18,7 +18,7 @@ code layer by layer.
 
 ### What Aegis is
 
-**Aegis is a private finance guardian for the AI assistant you already use.** It is local-first and ships as
+**Aegis is a private money assistant for Claude and other AI assistants.** It is local-first and ships as
 an MCP server (`aegis-finance-mcp` on PyPI) plus an Agent Skill. It reads your bank and card
 statements on your own machine, categorizes transactions, finds money leaks (duplicate
 charges, subscription price increases), summarizes spending, and reports balances and due
@@ -43,8 +43,8 @@ transactions behind it.
 | **Other interfaces** | Gradio chat with RAG, CrewAI crew (analyst → critic → notifier; its own environment because CrewAI requires `mcp<2`, telemetry off), observability dashboard, feedback-review UI, public-demo mode (sample data only). | `chat/`, `crew/`, `dashboard/`, `feedback/`, `space_app.py` |
 | **Tool-calling LLM API** | OpenAI's Responses API when talking to OpenAI directly (reasoning stays on during tool calls); Chat Completions for local/gateway endpoints. Strict JSON-schema output for categorize / PDF / CSV, with automatic fallback. | `chat/agent.py`, `mcp/client.py`, `llm.py` |
 | **Tracing** | OpenTelemetry GenAI spans for every LLM call, nested under pipeline steps. Opt-in OTLP export (e.g. Langfuse); metadata only, never prompts or transaction text. | `observability/otel.py` |
-| **Trust layer** | Cost/latency/trace logging, groundedness + LLM-judge metrics, drift gate, feedback → retrain loop. | `observability/`, `eval/`, `feedback/` |
-| **Quality gate** | 158 offline tests (categorizer, detectors, analysis, MCP over the real protocol, injection, model plumbing, Responses API path, tracing incl. a no-content-leak check), a separate CrewAI job, plus an accuracy gate, run in CI on every change. CI also blocks private package mirrors in `uv.lock`. | `tests/`, `.github/workflows/ci.yml` |
+| **Trust layer** | Cost/latency/trace logging, groundedness + LLM-judge metrics, drift gate, feedback → retrain loop measured on held-out data, daily accuracy watch. | `observability/`, `eval/`, `feedback/` |
+| **Quality gate** | 163 offline tests (categorizer, detectors, analysis, MCP over the real protocol, injection, model plumbing, Responses API path, tracing incl. a no-content-leak check), a separate CrewAI job, plus an accuracy gate, run in CI on every change. CI also blocks private package mirrors in `uv.lock`. | `tests/`, `.github/workflows/ci.yml` |
 
 Where data lives: everything Aegis writes goes to `AEGIS_HOME`. Installed: `~/.aegis`
 (statements in `~/.aegis/statements/`). Source checkout: this folder, with statements in the
@@ -119,8 +119,8 @@ model call each, run directly against OpenAI. Reproduce with
 
 With 75 rows, 1–2 errors is within noise, so the 97–99% group is effectively tied. The gap
 to `gpt-4o-mini` is the real signal. The classical model's 100% is on synthetic data from the
-same generator it trained on. On real merchant strings it scored 54% → 75% after feedback,
-which is why the LLM fallback still matters.
+same generator it trained on. On real merchant strings it does much worse (about half right on a small
+hand-labelled set), which is why the LLM fallback still matters.
 
 **Grounded tool-calling check**: three questions with known answers on the sample data,
 asked through the real chat agent (total spend $339.97; Spotify +$2.00/mo; groceries $92.31).
@@ -174,15 +174,14 @@ should decide.
 
 ### What's next
 
-1. **Ship 0.3.0:** review, merge, release to PyPI, list in MCP + skills directories, launch post
-   (demo video ✅ built).
+1. ✅ **Shipped:** public repo, PyPI, website and demo video (0.3.x). Next: MCP and skills directories.
 2. **Validate demand:** landing page ✅ built; 15–20 user conversations.
 3. **Models:** ✅ OpenAI tier refreshed, ✅ Responses API. Next: the cross-provider comparison (needs OpenRouter credits).
 4. **Code-executing analyst** (trimmed Phase 8): exact answers over the full transaction
    history in a sandbox, replacing semantic search over structured data.
 5. **Approval-gated actions** (Phase 7, LangGraph): draft a cancellation or dispute and act
    only after the user approves.
-6. **Weekly guardian report** (trimmed Phase 5).
+6. **Weekly report** (trimmed Phase 5).
 7. **Later:** Plaid adapter, encrypted local store, the stateless MCP 2026-07-28 spec when a
    remote endpoint is needed (stdio is unaffected).
 
@@ -344,12 +343,12 @@ Closes the "correct → learn → deploy" cycle so the model can be *fixed* by i
 2. `aegis/feedback/store.py` — records corrections to `private/feedback.jsonl` and promotes
    them into the human-verified golden set (`private/golden_real.jsonl`, deduped by description).
 3. `aegis/feedback/retrain.py` — folds corrections into the classical-ML training data,
-   retrains, and reports a **measured before/after** on the golden set.
+   retrains, scores on held-out merchants only, and discards a model that does worse.
 
 ```
 review UI -> corrections -> private/feedback.jsonl
 store.promote_to_golden -> private/golden_real.jsonl (grows the eval truth from real usage)
-retrain.run -> synthetic base + corrections -> new sklearn model + before/after accuracy
+retrain.run -> synthetic base + corrections -> new sklearn model, kept only if held-out accuracy does not fall
 AEGIS_USE_SKLEARN=1 -> categorizer uses the retrained model (correct -> retrain -> in production)
 ```
 

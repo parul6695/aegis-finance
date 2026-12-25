@@ -135,6 +135,12 @@ Use demo mode: `scripts/run_app.py --demo` for the web app, or the **aegis-demo*
 (registered with `AEGIS_DEMO_SAMPLE=1`) inside Claude. It forces the bundled sample, hides real
 statement file names, and uses a separate sample-only search index.
 
+**Do corrections become test cases, and can accuracy slip back unnoticed?**
+Yes, they become test cases. The daily job re-scores all of them and alerts once if accuracy drops more
+than 5 points. Retraining is judged only on merchants that appear in no correction, because testing on the
+corrected items would measure memory; a model that does worse there is discarded. Your labels are private,
+so public CI uses the sample set instead.
+
 **Is it safe to demo the feedback loop (correct → retrain)?**
 Yes, in demo mode. Corrections, the golden set and the retrained model are written to separate
 `private/demo/` and `artifacts/demo/` folders, so sample merchants never mix into your real
@@ -156,11 +162,10 @@ servers at start.
 
 ## Product and positioning
 
-**Why "a private finance guardian for the AI assistant you already use"?**
-Major assistants now ship their own finance features, so a standalone finance chatbot is a
-commodity. Aegis's edge is a trustworthy, local-first tool layer that plugs into those
-assistants. "Autonomous" was dropped because Aegis does not act on its own yet; it becomes
-accurate again when scheduled reports and approval-gated actions ship.
+**Why "a private money assistant that shows its work"?**
+Major assistants now ship finance features, and local tools and price alerts already exist, so the message leads
+with trust: code does the math, accuracy is measured on data the model has not seen, and corrections stick.
+"Autonomous" is avoided because Aegis reports; it does not act.
 
 **What is on the landing page, and what is the message?**
 `site/`: "Ask Claude where your money goes", the 86-second feature video, how it works, what leaves your

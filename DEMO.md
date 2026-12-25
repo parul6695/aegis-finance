@@ -8,7 +8,7 @@ For a hands-off version, use the 86-second video: `site/assets/demo.mp4`.
 
 ## 0. The 30-second framing (say this first)
 
-- **What it is:** "Aegis is a private finance guardian for the AI assistant you already use. It is local-first: It reads my statements on my machine, categorizes every transaction, hunts for
+- **What it is:** "Aegis is a private money assistant for Claude and other AI assistants. It is local-first: it reads my statements on my machine, categorizes every transaction, hunts for
   money leaks (duplicate charges, subscription hikes), and answers only through tools, with
   evaluation, observability and a feedback loop built in."
 - **How it's built:** "An MCP server (SDK 2.x, 2026-07-28 protocol) over one shared
@@ -140,7 +140,7 @@ and catch drift before users do."
 ### Beat 5 — The feedback loop (closer) · ~2 min · tab "✍️ Review & correct"
 1. Edit one wrong category in the **corrected** column → **Save corrections**.
 2. Click **Promote to golden + retrain**.
-3. Show the **measured before/after accuracy jump**.
+3. Show the result: corrections learned, and accuracy on transactions it never saw.
 
 In demo mode, corrections, the golden set and the retrained model live in separate `demo`
 folders, so this never touches your real labelled data or model.
@@ -183,7 +183,7 @@ Architecture + reading path: see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ```bash
 # The feedback loop writes to private/ ; reset if you want a clean "before" for beat 5.
-# (Only touch these if you deliberately want to re-demo the accuracy jump.)
+# (Only touch these if you deliberately want to repeat the retraining demo.)
 #   private/feedback.jsonl        <- corrections captured in the UI
 #   private/golden_real.jsonl     <- promoted golden set
 ```
