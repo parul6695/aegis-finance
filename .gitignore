@@ -16,6 +16,8 @@ statements/
 
 # Demo video build output (rebuild with marketing/video/pipeline)
 marketing/video/out/
+marketing/video/*.png
+marketing/video/captions.srt
 
 # Build output, environments and local files
 build/

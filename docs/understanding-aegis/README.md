@@ -18,6 +18,8 @@ looks odd.
 Related reference material elsewhere in this repo:
 
 - `docs/GETTING_STARTED.md` — setup guide for users: ask Claude, daily alerts, linked cards
+- `docs/NEW_LAPTOP.md` — moving the project to another computer: what to copy and what to set up again
+- `CLAUDE.md` — project rules, release steps and upkeep, read automatically by Claude Code
 - `ARCHITECTURE.md` — the "Current state" snapshot and how the model defaults were measured
 - `CHANGELOG.md` — release history
 - `DEMO.md` — a timed demo script

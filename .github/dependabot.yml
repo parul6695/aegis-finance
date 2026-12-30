@@ -1,0 +1,24 @@
+# Monthly update pull requests. CI tests each one; nothing merges by itself.
+# Small updates arrive together. A major version (such as openai 2 -> 3) gets its own pull request.
+# Not covered: crew-requirements.txt (the CrewAI demo has its own pinned environment).
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7  # skip brand-new releases, in case one is broken or malicious
+    groups:
+      python-minor:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

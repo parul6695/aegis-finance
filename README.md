@@ -133,6 +133,7 @@ See `CHANGELOG.md` for what changed in each release.
 
 > Coming back to the code later? Start with **[`docs/understanding-aegis/`](docs/understanding-aegis/README.md)**:
 > a step-by-step walkthrough, module guide, run book and the reasoning behind design choices.
+> Changing computers? See **[Moving to another laptop](docs/NEW_LAPTOP.md)**.
 >
 > New to the code? Read **`ARCHITECTURE.md`** — a layered, execution-order guide to
 > understanding the codebase (foundations → Phase 1 core → Phase 4 crew → trust layer).
