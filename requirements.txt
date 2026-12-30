@@ -8,11 +8,11 @@
 # bounds here — e.g. pandas 3.x needs Python >=3.11, so an exact pin can break the
 # Space build on a different interpreter.
 
-gradio==6.22.0
+gradio==6.34.0
 openai>=1.68.2
 python-dotenv>=1.0.1
 pandas>=2.2.0
-numpy>=1.26.0
+numpy>=2.5.5
 scikit-learn>=1.5.0
 joblib>=1.4.0
 pdfplumber>=0.11.0
