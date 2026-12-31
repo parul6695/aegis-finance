@@ -73,7 +73,7 @@ def test_preview_copies_nothing(tmp_path, downloads):
 def test_new_download_is_picked_up_without_a_restart(statements_dir, downloads):
     assert analysis.spending_summary()["data_source"] == "sample"
     write_csv(downloads / "jan.csv", [ROW, ROW.replace("WHOLE FOODS MKT", "TRADER JOES")])
-    analysis._LAST_IMPORT = 0.0  # skip the 30 s throttle for the test
+    analysis._LAST_IMPORT = analysis._NEVER  # skip the 30 s throttle for the test
     s = analysis.spending_summary()
     assert s["data_source"] == "statements" and s["total_spend"] == 200.0
 
@@ -128,3 +128,15 @@ def test_cli_previews_by_default_and_imports_with_yes(tmp_path, downloads, monke
     assert "would_import" in capsys.readouterr().out and not dest.exists()
     discovery.main([str(downloads), "--yes"])
     assert "imported" in capsys.readouterr().out and len(list(dest.iterdir())) == 1
+
+
+def test_a_statement_is_seen_right_after_the_computer_starts(monkeypatch, tmp_path):
+    """time.monotonic() starts near 0 at boot; that must not look like 'imported just now'."""
+    looked = []
+    monkeypatch.setattr(analysis, "IMPORT_DIRS", [tmp_path])
+    monkeypatch.setattr(analysis.time, "monotonic", lambda: 5.0)
+    monkeypatch.setattr("aegis.sources.discovery.import_statements", lambda *a: looked.append(1) or [])
+    analysis.reset_cache()
+    analysis.sync_imports()
+    analysis.sync_imports()
+    assert looked == [1]

@@ -132,7 +132,7 @@ content plus the same JSON as text, and writes the reply from those fields.
 | Tracing | `observability/tracing.py`, `otel.py` | `@trace` pipeline steps + GenAI spans per LLM call; metadata only; exported only if `OTEL_EXPORTER_OTLP_ENDPOINT` is set |
 | Quality | `eval/` | Accuracy gate, deterministic groundedness, cross-model LLM judge, drift monitor |
 | Learning | `feedback/` | Corrections → golden set → retrain the classical model |
-| Live data upkeep | `sources/sophtron_refresh.py`, `scripts/run_sophtron.py`, `scripts/sophtron_connect.py`, `scripts/sophtron_daily_refresh.py` | List, link, refresh connections; daily unattended refresh with notifications |
+| Live data upkeep | `sources/sophtron_refresh.py`, `scripts/run_sophtron.py`, `scripts/sophtron_connect.py`, `monitor/daily.py` | List, link, refresh connections; daily unattended refresh with notifications |
 
 The other interfaces (web chat, CrewAI crew, dashboard) call the **same** `analysis.py`
 functions, so steps 3–7 are identical everywhere. See [the module guide](02-module-guide.md).

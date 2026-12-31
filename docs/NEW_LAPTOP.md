@@ -79,9 +79,12 @@ claude mcp add aegis-demo -e AEGIS_DEMO_SAMPLE=1 -- "$(which uv)" --directory "$
 **Daily check (Mac):** turn it **off on the old laptop first**, or you get every alert twice.
 
 ```bash
-uv run --no-config python scripts/sophtron_daily_refresh.py --uninstall              # old laptop
-uv run --no-config python scripts/sophtron_daily_refresh.py --install --at 08:00     # new laptop
+uv run --no-config aegis-daily off     # old laptop
+uv run --no-config aegis-daily on      # new laptop
+uv run --no-config aegis-daily         # check that it's on, and when it last worked
 ```
+
+For shorter commands and other modes, see [Daily check](DAILY_CHECK.md).
 
 ## 5. Clean up
 

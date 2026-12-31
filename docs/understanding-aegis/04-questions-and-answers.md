@@ -82,9 +82,14 @@ stops syncing silently. Aegis now adds `data_warning` when the newest transactio
 
 **Do I have to refresh manually to get live data?**
 Mostly no: the aggregator re-syncs on its own. A manual refresh is needed when a bank asks
-for verification again. The daily job (`sophtron_daily_refresh.py --install`) refreshes
+for verification again. The daily check (`aegis-daily on`) refreshes
 automatically and notifies you only when a bank needs verification, a refresh fails, or data
 is still stale.
+
+**What if the laptop is asleep or offline when the daily check is due?**
+The job wakes every hour and at login, and runs only if today's check hasn't worked yet. With no
+connection it waits up to three minutes, then tries again an hour later. It tells you after three failed tries in a
+day, or after two days without a good check. Before 0.3.4 it tried once and failed silently.
 
 **How do money alerts work, and how fast are they?**
 The daily job refreshes linked cards, runs the two detectors, and sends each new finding once. A charge

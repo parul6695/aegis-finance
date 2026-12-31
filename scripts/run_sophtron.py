@@ -26,7 +26,7 @@ from aegis.models import CATEGORIES  # noqa: E402
 from aegis.monitor.leaks import find_leaks, summarize  # noqa: E402
 from aegis.notify.notifier import notify  # noqa: E402
 from aegis.sources.redact import contains_pii  # noqa: E402
-from aegis.sources.sophtron_source import SophtronSource, list_accounts  # noqa: E402
+from aegis.sources.sophtron_source import SophtronSource, dedupe_cards, list_accounts  # noqa: E402
 
 # Sophtron's (mixed) category vocabulary -> our taxonomy, for a *fair* eval.
 # Only 1:1 mappings are scored; ambiguous buckets (and "Travel", which we have no
@@ -42,19 +42,6 @@ _MAP = {
     "services": None, "payments and credits": None,
     "payment": None, "health & wellness": "Health", "fees & adjustments": "Fees",
 }
-
-
-def _dedupe_cards(accts: list[dict], include_all: bool) -> list[dict]:
-    """Two links of the same card show up twice; keep the freshest per name."""
-    seen: dict[str, dict] = {}
-    for a in accts:
-        if not include_all and a.get("type") != "Credit_Card":
-            continue
-        key = f"{a.get('name')}|{a.get('type')}"
-        cur = seen.get(key)
-        if cur is None or str(a.get("last_updated") or "") > str(cur.get("last_updated") or ""):
-            seen[key] = a
-    return list(seen.values())
 
 
 def _show_connections() -> None:
@@ -108,13 +95,13 @@ def main() -> None:
         _show_connections()
         return
 
-    accts = _dedupe_cards(list_accounts(), args.all)
+    accts = dedupe_cards(list_accounts(), args.all)
     if not accts:
         print("No accounts found. Link an institution via Sophtron's widget first.")
         return
     if args.refresh:
         _refresh(accts)
-        accts = _dedupe_cards(list_accounts(), args.all)  # balances / last-updated after refresh
+        accts = dedupe_cards(list_accounts(), args.all)  # balances / last-updated after refresh
     print(f"Analyzing {len(accts)} account(s):")
     for a in accts:
         print(f"  - {a['name']} ({a['type']}) balance={a['balance']} due={a['due_date']}")

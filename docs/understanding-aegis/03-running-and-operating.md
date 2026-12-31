@@ -91,9 +91,10 @@ uv run python scripts/run_sophtron.py --connections     # linked banks, accounts
 uv run python scripts/run_sophtron.py --refresh         # re-pull from the bank; answers MFA in the terminal
 uv run python scripts/run_sophtron.py --refresh --all   # include checking and savings
 uv run python scripts/sophtron_connect.py               # browser page: link new banks, refresh one
-uv run python scripts/sophtron_daily_refresh.py         # one unattended refresh now
-uv run python scripts/sophtron_daily_refresh.py --install --at 08:00   # daily launchd job
-uv run python scripts/sophtron_daily_refresh.py --uninstall
+uv run aegis-daily                                      # is the daily check on? when did it last work?
+uv run aegis-daily on --at 08:00                        # turn it on (Mac)
+uv run aegis-daily off
+uv run aegis-daily run                                  # one unattended check now
 ```
 
 Check freshness at any time:
@@ -104,8 +105,7 @@ from aegis import analysis; analysis.reset_cache(); s = analysis.spending_summar
 print('latest:', s['latest_transaction_date'], '| transactions:', s['transactions'], '| stale:', bool(s['data_warning']))"
 ```
 
-Outputs of the daily job: `artifacts/sophtron_refresh_status.json` (last result) and
-`artifacts/logs/sophtron_refresh.log` (one line per run; statuses only).
+Outputs of the daily check: `artifacts/daily_status.json` (last result) and `artifacts/logs/daily.log`.
 
 When a feed goes stale: the usual cause is the bank wanting a new login check. Run
 `--refresh` in a terminal (or use the connect page) and complete the verification.

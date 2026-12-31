@@ -78,7 +78,7 @@ def test_a_statement_arriving_mid_request_never_relabels_sample_numbers(download
     with analysis.snapshot():
         before = analysis.spending_summary()
         (downloads / "s.csv").write_text(CSV)
-        analysis._LAST_IMPORT = 0.0
+        analysis._LAST_IMPORT = analysis._NEVER
         assert analysis.data_source() == before["data_source"] == "sample"
     assert analysis.data_source() == "statements"
 

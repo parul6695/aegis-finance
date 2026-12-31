@@ -24,6 +24,7 @@ Aegis is a local-first money assistant. The main product is a read-only MCP serv
 uv --no-config sync --group dev
 uv run --no-config pytest -q                                      # offline, no key needed
 AEGIS_DEMO_SAMPLE=1 uv run --no-config aegis-alerts               # try the alerts on sample data
+uv run --no-config aegis-daily                                    # daily check: status (also: on, off, run)
 uv run --no-config python scripts/run_app.py --demo               # web app on sample data
 uv run --no-config python scripts/build_mcpb.py                   # build the Claude Desktop extension
 ```
@@ -34,14 +35,15 @@ uv run --no-config python scripts/build_mcpb.py                   # build the Cl
 |---|---|
 | `aegis/mcp/server.py` | The tools assistants call |
 | `aegis/analysis.py` | Totals and findings; picks linked cards, then statement files, then the sample |
-| `aegis/monitor/alerts.py`, `scripts/sophtron_daily_refresh.py` | Alerts and the daily job |
+| `aegis/monitor/alerts.py`, `aegis/monitor/daily.py` | Alerts, and the daily check with its on/off switch |
 | `aegis/config.py` | Settings, folders and model names |
 | `aegis/eval/`, `aegis/feedback/` | Accuracy checks and learning from corrections |
 | `mcpb/` | Claude Desktop extension |
 | `site/` | Website; publishes from `main` |
 
 Read more: `docs/understanding-aegis/` (code and decisions), `ARCHITECTURE.md` (models and how they were
-measured), `docs/NEW_LAPTOP.md` (moving to another computer).
+measured), `docs/DAILY_CHECK.md` (switching the daily check on, off or to another laptop),
+`docs/NEW_LAPTOP.md` (moving to another computer).
 
 ## Release
 

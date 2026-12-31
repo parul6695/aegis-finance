@@ -17,6 +17,7 @@ import base64
 import hashlib
 import hmac
 import json
+import time
 import urllib.request
 from datetime import UTC, datetime, timedelta
 
@@ -34,6 +35,12 @@ def _auth_code(user_id: str, access_key: str, url: str, method: str) -> str:
     sig = hmac.new(key, plain.encode("ascii"), hashlib.sha256).digest()
     sig_b64 = base64.b64encode(sig).decode("ascii")
     return f"FIApiAUTH:{user_id}:{sig_b64}:{auth_path}"
+
+
+# Extra tries for a read that gets no answer. The daily check raises this; assistants keep 0, so an
+# answer in Claude is never held up.
+READ_RETRIES = 0
+RETRY_WAIT_S = 10.0
 
 
 class SophtronClient:
@@ -56,9 +63,17 @@ class SophtronClient:
                 "Content-Type": "application/json",
             },
         )
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            body = resp.read().decode()
-        return json.loads(body) if body else None
+        # Only reads are repeated; sending a refresh or a bank answer twice could have side effects.
+        retries = READ_RETRIES if path.split("/")[-1].startswith("Get") else 0
+        for attempt in range(retries + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    body = resp.read().decode()
+                return json.loads(body) if body else None
+            except OSError as exc:  # no connection, no reply, or an HTTP error
+                if attempt == retries or getattr(exc, "code", 500) < 500:
+                    raise
+                time.sleep(RETRY_WAIT_S)
 
     def get_user_institutions(self) -> list[dict]:
         return self._post("UserInstitution/GetUserInstitutionsByUser", {"UserID": self.user_id}) or []
@@ -209,6 +224,19 @@ class SophtronSource:
         client = SophtronClient()
         fetch = make_sophtron_fetch(client, self.account_ids, self.days)
         return ApiStatementSource(fetch, spend_is_positive=self.spend_is_positive).load()
+
+
+def dedupe_cards(accts: list[dict], include_all: bool = False) -> list[dict]:
+    """Two links of the same card show up twice; keep the freshest per name."""
+    seen: dict[str, dict] = {}
+    for a in accts:
+        if not include_all and a.get("type") != "Credit_Card":
+            continue
+        key = f"{a.get('name')}|{a.get('type')}"
+        cur = seen.get(key)
+        if cur is None or str(a.get("last_updated") or "") > str(cur.get("last_updated") or ""):
+            seen[key] = a
+    return list(seen.values())
 
 
 def list_accounts() -> list[dict]:

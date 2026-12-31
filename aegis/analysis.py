@@ -30,7 +30,10 @@ _ACCT_CACHE: list[dict] | None = None
 # Fingerprint of the statement files the cache was built from: a new, changed or removed
 # file invalidates it, so a long-running MCP server sees statements as soon as they land.
 _FILES_SEEN: tuple | None = None
-_LAST_IMPORT = 0.0
+# Not 0: time.monotonic() counts from startup, so 0 would mean "just now" on a computer that
+# has only just started, and new statements would be ignored.
+_NEVER = float("-inf")
+_LAST_IMPORT = _NEVER
 IMPORT_EVERY_S = 30.0  # at most one scan of the import folders per 30 s
 # Things the user should know about: a folder that can't be opened, a file that can't be read.
 _IMPORT_PROBLEM: str | None = None
@@ -357,5 +360,5 @@ def reset_cache() -> None:
     global _ACCT_CACHE, _FILES_SEEN, _LAST_IMPORT
     _ACCT_CACHE = None
     _FILES_SEEN = None
-    _LAST_IMPORT = 0.0
+    _LAST_IMPORT = _NEVER
     _TXN_CACHE.clear()

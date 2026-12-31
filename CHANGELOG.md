@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.4 — a daily check you can rely on
+
+- **New on/off switch:** `aegis-daily on`, `aegis-daily off`, and `aegis-daily` to see if it's on and when it last
+  worked. No source code needed any more: `uv tool install aegis-finance-mcp`.
+- **Fixed: the daily check could fail without telling you.** It ran once, often before Wi-Fi was back after sleep, and
+  then gave up until the next day. It now waits for a connection, tries again every hour, catches up if the laptop
+  was off, and tells you if it keeps failing.
+- **Fixed: a new user could get a daily alert about a made-up charge.** With no statements or linked cards, the check
+  used the sample data. It now says there is nothing to check yet.
+- An alert that doesn't reach your phone is sent again within an hour, not the next day.
+- Fixed: new statements were ignored for up to 30 seconds after a computer started.
+- Tested with the newest packages, including `openai` 3.x. GitHub build tools updated.
+
+If you turned on the daily check before, run `aegis-daily on` once to get the new behavior.
+
 ## 0.3.3 — an honest feedback test
 
 - **Fixed: retraining accuracy was inflated.** The new model was scored on a set that included the corrected

@@ -64,8 +64,16 @@ drag-and-drop for statements. Everything except the chat and AI scoring works wi
 uvx --from aegis-finance-mcp aegis-alerts
 ```
 
-It reports each new duplicate charge or subscription price increase once. For a daily check, and alerts on your
-phone, see [Getting started](https://github.com/parul6695/aegis-finance/blob/main/docs/GETTING_STARTED.md).
+It reports each new duplicate charge or subscription price increase once. To check every day on a Mac:
+
+```bash
+uv tool install aegis-finance-mcp     # once
+aegis-daily on                        # every day at 08:00, or: aegis-daily on --at 07:30
+aegis-daily off
+aegis-daily                           # is it on? when did it last work?
+```
+
+For alerts on your phone, see [Getting started](https://github.com/parul6695/aegis-finance/blob/main/docs/GETTING_STARTED.md).
 
 ### Settings for ways 3 and 4
 

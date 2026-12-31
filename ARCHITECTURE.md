@@ -10,7 +10,7 @@ For a step-by-step walkthrough and the reasoning behind design choices, see
 
 ---
 
-## Current state (v0.3.3, updated 2026-12-24)
+## Current state (v0.3.4, updated 2026-12-30)
 
 **Read this section first.** It is the single snapshot of what Aegis does today, how it fits
 together, which models it uses, and what's next. The reading guide further down explains the
@@ -32,11 +32,11 @@ transactions behind it.
 | **Ingest your data locally** | CSV/PDF statements dropped in a folder, or a live aggregator pull. Card and account numbers are redacted on ingest. Overlapping exports are de-duplicated; a real double charge inside one statement is kept. | `sources/`, `analysis.py` |
 | **Get statements in without a chore** | Opt-in auto-import from folders such as `~/Downloads` (`AEGIS_IMPORT_DIRS`), the `aegis-import` command, or drag-and-drop in the app. Recognized by structure, never by file name; copied, never moved; imported once by content hash. A running server notices new files without a restart. | `sources/discovery.py`, `upload.py` |
 | **Demo safely** | `AEGIS_DEMO_SAMPLE=1` (`run_app.py --demo`, or the `aegis-demo` MCP registration) forces the bundled sample: live sync, statements and imports ignored, file names hidden, a sample-only search index. | `config.py`, `analysis.py`, `rag/chroma_store.py` |
-| **Keep live bank data live** | Sophtron tooling: `run_sophtron.py --connections` (linked banks by name), `--refresh` (re-pull, bank verification answered in the terminal), `sophtron_connect.py` (local page with Sophtron's widget to link or refresh), `sophtron_daily_refresh.py --install` (daily launchd job that notifies only when action is needed). Every result carries `latest_transaction_date` and a `data_warning` when data is over 14 days old, so a stalled feed never reads as "no spending". | `sources/sophtron_*.py`, `scripts/` |
+| **Keep live bank data live** | Sophtron tooling: `run_sophtron.py --connections` (linked banks by name), `--refresh` (re-pull, bank verification answered in the terminal), `sophtron_connect.py` (local page with Sophtron's widget to link or refresh), `aegis-daily on` (daily job that notifies only when action is needed). Every result carries `latest_transaction_date` and a `data_warning` when data is over 14 days old, so a stalled feed never reads as "no spending". | `sources/sophtron_*.py`, `scripts/` |
 | **Pick a data source automatically** | Aggregator (Sophtron) → your statements folder → bundled sample. Every result reports `data_source`, so demo data is never presented as yours. | `analysis.data_source()` |
 | **Categorize** | Keyword rules → classical ML (TF-IDF + logistic regression, retrained from your corrections) → optional LLM fallback. | `ingestion/categorizer.py`, `finetune/sklearn_model.py` |
 | **Find money leaks** | Deterministic detectors: duplicate charges, subscription price hikes, with monthly $ impact. | `monitor/leaks.py` |
-| **Alert on new findings** | `aegis-alerts` sends each new duplicate charge or price increase once (console, optional Pushover). The daily launchd job runs it after refreshing linked cards. | `monitor/alerts.py`, `scripts/sophtron_daily_refresh.py` |
+| **Alert on new findings** | `aegis-alerts` sends each new duplicate charge or price increase once (console, optional Pushover). `aegis-daily on` / `off` controls a launchd job that runs it after refreshing linked cards. The job wakes hourly, checks once a day, retries when offline and reports repeated failures. | `monitor/alerts.py`, `monitor/daily.py` |
 | **Expose tools to any assistant** | MCP SDK 2.x over stdio, speaking the 2026-07-28 protocol (older 2025-11-25 hosts still work). Tools are marked read-only and return typed structured output; resources `aegis://data-source` and `aegis://categories`. Tools: `spending_summary`, `scan_for_leaks`, `get_transactions`, `list_accounts`. | `mcp/server.py`, `skills/aegis-finance/SKILL.md` |
 | **Defend against prompt injection** | Merchant text is untrusted: invisible/bidi characters stripped, length-capped, instruction-like text replaced with a visible flag. Applied to MCP, chat, and CrewAI tool output. | `safety.py` |
 | **Privacy modes** | `AEGIS_OFFLINE=1` never calls an LLM. `AEGIS_LLM_BASE_URL` sends the optional fallback to a local model (e.g. Ollama). | `config.py` |
@@ -44,7 +44,7 @@ transactions behind it.
 | **Tool-calling LLM API** | OpenAI's Responses API when talking to OpenAI directly (reasoning stays on during tool calls); Chat Completions for local/gateway endpoints. Strict JSON-schema output for categorize / PDF / CSV, with automatic fallback. | `chat/agent.py`, `mcp/client.py`, `llm.py` |
 | **Tracing** | OpenTelemetry GenAI spans for every LLM call, nested under pipeline steps. Opt-in OTLP export (e.g. Langfuse); metadata only, never prompts or transaction text. | `observability/otel.py` |
 | **Trust layer** | Cost/latency/trace logging, groundedness + LLM-judge metrics, drift gate, feedback → retrain loop measured on held-out data, daily accuracy watch. | `observability/`, `eval/`, `feedback/` |
-| **Quality gate** | 163 offline tests (categorizer, detectors, analysis, MCP over the real protocol, injection, model plumbing, Responses API path, tracing incl. a no-content-leak check), a separate CrewAI job, plus an accuracy gate, run in CI on every change. CI also blocks private package mirrors in `uv.lock`. | `tests/`, `.github/workflows/ci.yml` |
+| **Quality gate** | 176 offline tests (categorizer, detectors, analysis, MCP over the real protocol, injection, model plumbing, Responses API path, tracing incl. a no-content-leak check), a separate CrewAI job, plus an accuracy gate, run in CI on every change. CI also blocks private package mirrors in `uv.lock`. | `tests/`, `.github/workflows/ci.yml` |
 
 Where data lives: everything Aegis writes goes to `AEGIS_HOME`. Installed: `~/.aegis`
 (statements in `~/.aegis/statements/`). Source checkout: this folder, with statements in the

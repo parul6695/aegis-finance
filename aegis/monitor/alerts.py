@@ -6,7 +6,7 @@
 Works on whatever data source is active (linked accounts, statement files or the sample).
 The message is built from the detectors' own facts, so no LLM is involved. Delivery is
 notify(): console, plus Pushover when PUSHOVER_USER / PUSHOVER_TOKEN are set.
-`scripts/sophtron_daily_refresh.py --install` runs this check every day.
+`aegis-daily on` runs this check every day (daily.py).
 """
 from __future__ import annotations
 
@@ -50,6 +50,12 @@ def check(days: int = analysis.DEFAULT_DAYS, resend: bool = False) -> list[Findi
     if new and notify(*message(new)):
         SEEN_FILE.write_text(json.dumps(sorted(seen | {_key(f) for f in new})))
     return new
+
+
+def unsent(findings: list[Finding]) -> bool:
+    """True when a delivery failed, so these findings are still waiting to be sent."""
+    seen = _seen()
+    return any(_key(f) not in seen for f in findings)
 
 
 def main(argv: list[str] | None = None) -> int:

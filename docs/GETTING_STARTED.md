@@ -33,10 +33,54 @@ Without an OpenAI key, PDFs are read with simpler rules and may miss rows, so pr
 
 ## B. Daily alerts (Mac)
 
-To check once without any setup beyond uv, run `uvx --from aegis-finance-mcp aegis-alerts`. The steps below add
-the daily schedule, which needs the source code.
+1. Install [uv](https://docs.astral.sh/uv/), then Aegis:
 
-1. Install [uv](https://docs.astral.sh/uv/), then get the code:
+   ```bash
+   uv tool install aegis-finance-mcp
+   ```
+
+   If a later step says "command not found", run `uv tool update-shell` and open a new Terminal window.
+
+2. See it work on sample data. The first run shows an alert; the second says nothing is new:
+
+   ```bash
+   AEGIS_DEMO_SAMPLE=1 aegis-alerts
+   AEGIS_DEMO_SAMPLE=1 aegis-alerts
+   ```
+
+3. Tell Aegis to look in Downloads. Then download a statement from your bank and check it:
+
+   ```bash
+   mkdir -p ~/.aegis && echo 'AEGIS_IMPORT_DIRS=~/Downloads' >> ~/.aegis/.env
+   aegis-alerts
+   ```
+
+4. **Alerts on your phone (optional).** Install [Pushover](https://pushover.net), create an application there, and
+   add your user key and the application's token. The merchant and amounts in each alert pass through Pushover.
+
+   ```bash
+   echo 'PUSHOVER_USER=your-user-key' >> ~/.aegis/.env
+   echo 'PUSHOVER_TOKEN=your-app-token' >> ~/.aegis/.env
+   ```
+
+5. Turn the daily check on or off whenever you like:
+
+   ```bash
+   aegis-daily on       # every day at 08:00, or: aegis-daily on --at 07:30
+   aegis-daily off
+   aegis-daily          # is it on? when did it last work?
+   ```
+
+   If your Mac is asleep, shut down or offline at that time, the check runs when it's back. If it keeps failing,
+   Aegis tells you. macOS may ask you to allow access to Downloads. Using two computers? Turn it on for only one.
+   More: [Daily check: on, off and other modes](DAILY_CHECK.md).
+
+With statement files, Aegis knows only what is in the files you save. Add a new one each month, or
+link your cards.
+
+## C. Linked cards (optional)
+
+1. Linking needs the source code. Get it, then create your settings file:
 
    ```bash
    git clone https://github.com/parul6695/aegis-finance.git
@@ -45,39 +89,8 @@ the daily schedule, which needs the source code.
    cp .env.example .env
    ```
 
-2. See it work on sample data. The first run shows an alert; the second says nothing is new:
-
-   ```bash
-   AEGIS_DEMO_SAMPLE=1 uv run aegis-alerts
-   AEGIS_DEMO_SAMPLE=1 uv run aegis-alerts
-   ```
-
-3. In `.env`, set `AEGIS_IMPORT_DIRS=~/Downloads`. Download a statement, then check it:
-
-   ```bash
-   uv run aegis-alerts
-   ```
-
-4. **Alerts on your phone (optional).** Install [Pushover](https://pushover.net), create an
-   application there, and put your user key and the application's token in `.env` as `PUSHOVER_USER`
-   and `PUSHOVER_TOKEN`. The merchant and amounts in each alert pass through Pushover.
-
-5. Turn on the daily check:
-
-   ```bash
-   uv run python scripts/sophtron_daily_refresh.py --install --at 08:00
-   ```
-
-   It runs while you are logged in, or on wake if the Mac was asleep. macOS may ask you to allow
-   access to Downloads. Stop it with `--uninstall`. Keep the folder where it is: the job runs from it.
-
-With statement files, Aegis knows only what is in the files you save. Add a new one each month, or
-link your cards.
-
-## C. Linked cards (optional)
-
-1. Do steps 1–2 of B. Create a developer account at [Sophtron](https://sophtron.com), and put its keys
-   in `.env` as `SOPHTRON_USER_ID` and `SOPHTRON_ACCESS_KEY`.
+   Create a developer account at [Sophtron](https://sophtron.com), and put its keys in `.env` as
+   `SOPHTRON_USER_ID` and `SOPHTRON_ACCESS_KEY`. Phone alert keys go in this file too.
 2. Link your bank. This opens a page on your computer; you sign in inside Sophtron's own window, so
    Aegis never sees your bank password:
 
@@ -85,10 +98,11 @@ link your cards.
    uv run python scripts/sophtron_connect.py
    ```
 
-3. Check that it worked, then turn on the daily check (B, step 5):
+3. Check that it worked, then turn on the daily check from this folder. This replaces one turned on in B:
 
    ```bash
    uv run python scripts/run_sophtron.py --connections
+   uv run aegis-daily on
    ```
 
 Your bank may ask you to verify again from time to time. Aegis alerts you, and
@@ -159,7 +173,8 @@ refresh linked cards → look for duplicates and price increases → alert once 
 |---|---|
 | "No application" opens the `.mcpb` file | Install and open the Claude Desktop app first. Then right-click the file → **Open With** → **Claude**, or in Claude go to **Settings → Extensions → Advanced settings → Install Extension** |
 | Claude doesn't use Aegis | Check it is turned on in **Settings → Extensions**, start a new chat, and begin with "Use Aegis:" |
-| Answers say "sample data" | No statement was found. Run `uv run aegis-import ~/Downloads` to see what is recognized |
+| Answers say "sample data" | No statement was found. Run `aegis-import ~/Downloads` to see what is recognized |
 | "Data may be out of date" | Download a newer statement, or run `run_sophtron.py --refresh` |
-| No phone alert | Run `uv run aegis-alerts --all` to send current findings again, and look for "Pushover failed" |
+| No alerts for a while | Run `aegis-daily` to see when the check last worked, and why it failed |
+| No phone alert | Run `aegis-alerts --all` to send current findings again, and look for "Pushover failed" |
 | A category is wrong | Start the web app (D), open **Review & correct**, fix it and retrain. Set `AEGIS_USE_SKLEARN=1` to use the retrained model |

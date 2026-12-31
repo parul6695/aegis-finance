@@ -19,6 +19,7 @@ Paths are relative to the project folder. `aegis/` is the installable package (p
 | `ingestion/categorizer.py` | Rules → classical ML → LLM categorization |
 | `monitor/leaks.py` | Deterministic detectors: duplicates, subscription price hikes; optional LLM summary |
 | `monitor/alerts.py` | `aegis-alerts`: sends each new finding once |
+| `monitor/daily.py` | `aegis-daily`: the daily check and its on/off switch |
 | `mcp/server.py` | **The product surface:** the MCP server |
 | `mcp/client.py` | A demo MCP client agent (see the comparison below) |
 | `chat/agent.py`, `chat/app.py` | The built-in web chat and its Gradio UI |
@@ -54,7 +55,7 @@ Paths are relative to the project folder. `aegis/` is the installable package (p
 | `run_import.py`, `run_ingest.py`, `run_monitor.py` | Single-step pipelines for debugging |
 | `run_sophtron.py` | Live bank data: summary, `--connections`, `--refresh`, `--all`, `--days` |
 | `sophtron_connect.py` | Local page to see connections and use Sophtron's widget |
-| `sophtron_daily_refresh.py` | Daily refresh, then money alerts; `--install` / `--uninstall` a launchd job |
+| `sophtron_daily_refresh.py` | Old name for `aegis-daily`, kept so older daily jobs keep running |
 | `run_crew.py` | The CrewAI crew (needs its own environment) |
 | `run_chat.py`, `run_dashboard.py`, `run_feedback.py` | Each UI on its own |
 | `run_bakeoff.py`, `run_frontier_bakeoff.py`, `run_finetune_openai.py`, `run_drift_check.py` | Model and quality experiments |
@@ -117,10 +118,10 @@ share a near-identical tool loop that could move into one helper in `llm.py`.
 locally and opens a span). `otel.py` is the OpenTelemetry setup plus a span around every LLM
 call, with GenAI attributes. Together: LLM spans nest under the pipeline step that made them.
 
-### `run_sophtron.py --refresh` vs `sophtron_daily_refresh.py` vs `sophtron_connect.py`
+### `run_sophtron.py --refresh` vs `aegis-daily` vs `sophtron_connect.py`
 
 | | Who answers bank verification | When to use |
 |---|---|---|
 | `run_sophtron.py --refresh` | You, in the terminal | A bank asked for verification, or a feed is stale |
-| `sophtron_daily_refresh.py` | Nobody: stops and notifies you instead | Every day, automatically |
+| `aegis-daily` | Nobody: stops and notifies you instead | Every day, automatically |
 | `sophtron_connect.py` | You, inside Sophtron's widget in the browser | Linking a new bank, or refreshing in a browser |

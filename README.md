@@ -64,8 +64,16 @@ drag-and-drop for statements. Everything except the chat and AI scoring works wi
 uvx --from aegis-finance-mcp aegis-alerts
 ```
 
-It reports each new duplicate charge or subscription price increase once. For a daily check, and alerts on your
-phone, see [Getting started](docs/GETTING_STARTED.md).
+It reports each new duplicate charge or subscription price increase once. To check every day on a Mac:
+
+```bash
+uv tool install aegis-finance-mcp     # once
+aegis-daily on                        # every day at 08:00, or: aegis-daily on --at 07:30
+aegis-daily off
+aegis-daily                           # is it on? when did it last work?
+```
+
+For alerts on your phone, see [Getting started](docs/GETTING_STARTED.md).
 
 ### 5. Source code (developers)
 
@@ -120,14 +128,14 @@ Prefer a local model? Set `AEGIS_LLM_BASE_URL` to any OpenAI-compatible server, 
 - **Live sync:** with Sophtron aggregator credentials, transactions are pulled automatically.
   Manage it with `scripts/sophtron_connect.py` (see and link connections),
   `scripts/run_sophtron.py --refresh` (re-pull, with bank verification) and
-  `scripts/sophtron_daily_refresh.py --install` (daily refresh that notifies only when you need to act).
+  `aegis-daily on` (daily refresh that notifies only when you need to act).
 
 ## For developers
 
 - Works with zero config on a bundled sample. Every result is labeled `data_source`.
 - `AEGIS_OFFLINE=1` never calls an LLM. `AEGIS_LLM_BASE_URL` points the optional fallback at a local model.
 - Tool output is sanitized against prompt injection from merchant text (`aegis/safety.py`).
-- Tests: `uv run --no-config pytest` (163 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
+- Tests: `uv run --no-config pytest` (176 offline tests + accuracy gate, run in CI by `.github/workflows/ci.yml`).
 
 See `CHANGELOG.md` for what changed in each release.
 
@@ -141,11 +149,16 @@ See `CHANGELOG.md` for what changed in each release.
 ## Get alerts
 
 `aegis-alerts` checks your data and tells you about each new duplicate charge or subscription price
-increase, once. To run it every day on a Mac (from a source checkout):
+increase, once. To run it every day on a Mac, use the switch (from source, put `uv run --no-config` in front):
 
 ```bash
-uv run --no-config python scripts/sophtron_daily_refresh.py --install --at 08:00   # --uninstall to stop
+aegis-daily on       # or: aegis-daily on --at 07:30
+aegis-daily off
+aegis-daily          # is it on? when did it last work?
 ```
+
+If the laptop is asleep, shut down or offline at that time, the check runs when it's back. If it keeps
+failing, Aegis tells you. All modes and how to switch: **[Daily check](docs/DAILY_CHECK.md)**.
 
 - **Linked cards** (your own Sophtron account): cards are refreshed first, so new posted charges are included.
 - **Statement files:** checks whatever you have saved; set `AEGIS_IMPORT_DIRS=~/Downloads` to pick up new ones.
@@ -276,7 +289,7 @@ aegis-finance/
 ├── marketing/video/             # demo video and the pipeline that rebuilds it
 ├── tests/                       # offline test suite
 └── scripts/                     # thin launchers (NOT shipped in the package)
-    ├── run_app.py · build_mcpb.py · sophtron_connect.py · sophtron_daily_refresh.py
+    ├── run_app.py · build_mcpb.py · sophtron_connect.py
     ├── run_ingest.py · run_monitor.py · run_import.py · run_sophtron.py
     ├── run_chat.py · run_crew.py · run_dashboard.py · run_mcp_agent.py
     ├── run_bakeoff.py · run_frontier_bakeoff.py · run_finetune_openai.py
