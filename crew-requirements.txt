@@ -6,7 +6,7 @@
 #
 #   uv run --no-config --no-project --with-requirements crew-requirements.txt \
 #       python scripts/run_crew.py
-crewai[tools]==1.14.4
+crewai[tools]==1.15.54
 openai>=1.68.2
 python-dotenv>=1.0.1
 pandas>=2.2.0
